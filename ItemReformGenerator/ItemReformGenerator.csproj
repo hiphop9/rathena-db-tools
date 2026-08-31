@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ItemReformGenerator</AssemblyName>
+    <RootNamespace>ItemReformGenerator</RootNamespace>
+  </PropertyGroup>
+
+  <!-- 루아 디컴파일 / GRF 읽기 / yml 편집은 CostumeDbGenerator 것을 그대로 쓴다.
+       복사하지 않고 링크해서 한쪽만 고치면 양쪽에 반영되게 한다. -->
+  <ItemGroup>
+    <Compile Include="..\CostumeDbGenerator\LubSource.cs" Link="Shared\LubSource.cs" />
+    <Compile Include="..\CostumeDbGenerator\LuaItemInfo.cs" Link="Shared\LuaItemInfo.cs" />
+    <Compile Include="..\CostumeDbGenerator\YamlBlockDb.cs" Link="Shared\YamlBlockDb.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="GRF"><HintPath>GRF.dll</HintPath></Reference>
+    <Reference Include="Utilities"><HintPath>Utilities.dll</HintPath></Reference>
+    <Reference Include="ErrorManager"><HintPath>ErrorManager.dll</HintPath></Reference>
+    <Reference Include="Encryption"><HintPath>Encryption.dll</HintPath></Reference>
+  </ItemGroup>
+
+</Project>

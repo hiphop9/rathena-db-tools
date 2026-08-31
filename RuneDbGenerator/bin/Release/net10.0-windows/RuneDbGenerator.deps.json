@@ -1,0 +1,53 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "RuneDbGenerator/1.0.0": {
+        "dependencies": {
+          "GRF": "1.0.0.0",
+          "Utilities": "1.2.9380.32499"
+        },
+        "runtime": {
+          "RuneDbGenerator.dll": {}
+        }
+      },
+      "GRF/1.0.0.0": {
+        "runtime": {
+          "GRF.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Utilities/1.2.9380.32499": {
+        "runtime": {
+          "Utilities.dll": {
+            "assemblyVersion": "1.2.9380.32499",
+            "fileVersion": "1.2.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "RuneDbGenerator/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GRF/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Utilities/1.2.9380.32499": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

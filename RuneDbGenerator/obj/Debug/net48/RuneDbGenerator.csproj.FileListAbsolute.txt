@@ -1,0 +1,12 @@
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\bin\Debug\net48\RuneDbGenerator.exe.config
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\bin\Debug\net48\RuneDbGenerator.exe
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\bin\Debug\net48\RuneDbGenerator.pdb
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\obj\Debug\net48\RuneDbGenerator.csproj.AssemblyReference.cache
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\obj\Debug\net48\RuneDbGenerator.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\obj\Debug\net48\RuneDbGenerator.AssemblyInfoInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\obj\Debug\net48\RuneDbGenerator.AssemblyInfo.cs
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\obj\Debug\net48\RuneDbGenerator.csproj.CoreCompileInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\obj\Debug\net48\RuneDbGenerator.csproj.Fody.CopyLocal.cache
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\obj\Debug\net48\RuneDbGenerator.csproj.Fody.RuntimeCopyLocal.cache
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\obj\Debug\net48\RuneDbGenerator.exe
+C:\Users\Skylove\Documents\tmp\tools\RuneDbGenerator\obj\Debug\net48\RuneDbGenerator.pdb

@@ -1,0 +1,17 @@
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Release\net48\LaphineDb_GRF.exe.config
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Release\net48\LaphineDb_GRF.exe
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Release\net48\LaphineDb_GRF.pdb
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Release\net48\LaphineDbGenerator.csproj.AssemblyReference.cache
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Release\net48\LaphineDbGenerator.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Release\net48\LaphineDbGenerator.AssemblyInfoInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Release\net48\LaphineDbGenerator.AssemblyInfo.cs
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Release\net48\LaphineDbGenerator.csproj.CoreCompileInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Release\net48\LaphineDb_GRF.exe
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Release\net48\LaphineDb_GRF.pdb
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Release\net48\Costura.dll
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Release\net48\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Release\net48\Encryption.dll
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Release\net48\ErrorManager.dll
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Release\net48\GRF.dll
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Release\net48\Utilities.dll
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Release\net48\LaphineD.1889A359.Up2Date

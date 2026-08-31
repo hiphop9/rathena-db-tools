@@ -1,0 +1,65 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ItemDbGenerator</AssemblyName>
+    <RootNamespace>ItemDbGenerator</RootNamespace>
+    <ApplicationIcon>Skylove.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- 루아 파싱 / GRF / yml 편집 / 효과 변환은 CostumeDbGenerator 것을 링크해서 쓴다.
+       복사하지 않으므로 한쪽만 고치면 세 툴에 모두 반영된다. -->
+  <!-- 자료표는 두 군데에 둔다.
+       EmbeddedResource      : exe 안에 넣어 파일 하나로 배포한다. 배포본은 처음
+                               실행할 때 DataFile 이 exe 옆으로 풀어놓는다.
+       CopyToOutputDirectory : 빌드하면 소스의 것을 결과 폴더로 덮어쓴다.
+                               이게 없으면 소스 txt 를 고쳐도 결과 폴더에 예전에
+                               풀려 있던 사본이 이겨서 반영이 안 된다. -->
+  <ItemGroup>
+    <EmbeddedResource Include="effect_rules.txt"   CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="manual_scripts.txt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="laphine_rewards.txt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="buff_status.txt"    CopyToOutputDirectory="PreserveNewest" />
+    <!-- divine-pride 응답 캐시. 이게 있어야 API 키 없이도 아이템 종류를 정할 수
+         있다. 없으면 종류를 못 정한 아이템이 무더기로 '#' 로 막힌다. -->
+    <EmbeddedResource Include="divinepride_cache.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\CostumeDbGenerator\DbText.cs"         Link="Shared\DbText.cs" />
+    <Compile Include="..\CostumeDbGenerator\LubSource.cs"       Link="Shared\LubSource.cs" />
+    <Compile Include="..\CostumeDbGenerator\LuaItemInfo.cs"     Link="Shared\LuaItemInfo.cs" />
+    <Compile Include="..\CostumeDbGenerator\YamlBlockDb.cs"     Link="Shared\YamlBlockDb.cs" />
+    <Compile Include="..\CostumeDbGenerator\ItemMoveInfo.cs"    Link="Shared\ItemMoveInfo.cs" />
+    <Compile Include="..\CostumeDbGenerator\EquipProperties.cs" Link="Shared\EquipProperties.cs" />
+    <Compile Include="..\CostumeDbGenerator\PackageItem.cs"     Link="Shared\PackageItem.cs" />
+    <Compile Include="..\CostumeDbGenerator\AegisNamer.cs"      Link="Shared\AegisNamer.cs" />
+    <Compile Include="..\CostumeDbGenerator\ScriptStyle.cs"    Link="Shared\ScriptStyle.cs" />
+    <Compile Include="..\CostumeDbGenerator\Generator.cs"       Link="Shared\CostumeGenerator.cs" />
+    <Compile Include="..\LaphineDbGenerator\LaphineParser.cs" Link="Shared\LaphineParser.cs" />
+    <Compile Include="..\LaphineDbGenerator\YamlWriter.cs"    Link="Shared\LaphineYamlWriter.cs" />
+    <Compile Include="..\LaphineDbGenerator\ItemDb.cs"        Link="Shared\LaphineItemDb.cs" />
+  </ItemGroup>
+
+  <!-- Private=false : 빌드 결과 폴더에 DLL 을 복사하지 않는다. 대신 아래에서 exe 안에 넣는다. -->
+  <ItemGroup>
+    <Reference Include="GRF"><HintPath>GRF.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Utilities"><HintPath>Utilities.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ErrorManager"><HintPath>ErrorManager.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Encryption"><HintPath>Encryption.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- DLL 을 exe 리소스로 넣는다. 꺼내는 쪽은 EmbeddedAssemblies.cs.
+       LogicalName 은 그쪽 Prefix + 어셈블리이름 + .dll 과 정확히 같아야 한다. -->
+  <ItemGroup>
+    <EmbeddedResource Include="GRF.dll"          LogicalName="ItemDbGenerator.Embedded.GRF.dll" />
+    <EmbeddedResource Include="Utilities.dll"    LogicalName="ItemDbGenerator.Embedded.Utilities.dll" />
+    <EmbeddedResource Include="ErrorManager.dll" LogicalName="ItemDbGenerator.Embedded.ErrorManager.dll" />
+    <EmbeddedResource Include="Encryption.dll"   LogicalName="ItemDbGenerator.Embedded.Encryption.dll" />
+  </ItemGroup>
+
+</Project>

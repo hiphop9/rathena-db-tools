@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>CostumeDbGenerator</AssemblyName>
+    <RootNamespace>CostumeDbGenerator</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="GRF">
+      <HintPath>GRF.dll</HintPath>
+    </Reference>
+    <Reference Include="Utilities">
+      <HintPath>Utilities.dll</HintPath>
+    </Reference>
+    <Reference Include="ErrorManager">
+      <HintPath>ErrorManager.dll</HintPath>
+    </Reference>
+    <Reference Include="Encryption">
+      <HintPath>Encryption.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

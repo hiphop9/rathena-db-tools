@@ -1,0 +1,164 @@
+소모품 버프 상태이상 — 서버 추가분
+========================================================================
+클라이언트에는 EFST 이름·번호만 있고, "무슨 보너스를 주는가" 는 서버 자료다.
+그래서 효과 본문은 사람이 판단해서 여기 적는다.
+
+근거 두 가지를 대조해서 썼다.
+  아이템 설명문   itemInfo_true.lub  identifiedDescriptionName
+  아이콘 설명     stateicon\stateiconinfo.lub  StateIconList[EFST_IDs.EFST_XXX]
+지속시간과 어느 아이템이 거는지는 divine-pride aegisScript 의
+  SetBuff "EFST_XXX" <밀리초> <값>
+에서 가져왔다.
+
+넣어야 할 곳 세 군데
+  1) src/map/status.hpp   enum sc_type 의 SC_MAX 앞에 SC_XXX 추가  (재컴파일 필요)
+  2) db/re/status.yml     아래 항목 그대로
+  3) db/re/item_db_usable.yml   해당 아이템 Script 에 sc_start 한 줄
+
+형식
+  <SC 이름> | <아이템ID> <아이템명> | <지속ms>
+      <status.yml Script 본문>
+
+
+========================================================================
+확실 — 15개 (수치가 명확하고 대응 보너스가 서버에 있음)
+========================================================================
+
+SC_NOODLE_FES_1 | 100829 파르팔레 | 900000
+    bonus bShortAtkRate,15;
+    bonus bLongAtkRate,15;
+    # 설명문 "15분간 근접/원거리 물리 데미지 15% 증가"
+    # 아이콘 "국수 축제 - 파르팔레 / 근접 및 원거리 물리 데미지 증가"
+
+SC_NOODLE_FES_2 | 100830 크림 새우 파스타 | 900000
+    bonus2 bMagicAtkEle,Ele_All,15;
+    # "15분간 모든 속성 마법 데미지 15% 증가"
+
+SC_NOODLE_FES_3 | 100832 토마토 국수 | 900000
+    bonus bVariableCastrate,-5;
+    bonus bDelayrate,-5;
+    bonus bAspdRate,5;
+    # "변동 캐스팅 5% 감소, 글로벌 쿨타임 5% 감소, 공격 후 딜레이 5% 감소"
+    # 후딜 감소는 rAthena 에서 bAspdRate 양수로 표현한다
+
+SC_NOODLE_FES_4 | 100831 잔치 국수 | 900000
+    bonus bAtkRate,7;
+    bonus bMatkRate,7;
+    # "15분간 ATK + 7%, MATK + 7%"
+
+SC_NOODLE_FES_5 | 100833 간장 비빔 국수 | 900000
+    bonus bPAtk,7;
+    bonus bSmatk,7;
+    # "15분간 P.ATK + 7, S.MATK + 7"
+    # 상수 이름 주의: bSMatk 는 없다. bSmatk 가 맞다.
+
+SC_P_ATK_PLUS | 101754 헤로스리아 레드 허브잼 | 600000
+    bonus bPAtk,5;
+    # "10분간 P.ATK + 5"
+
+SC_S_MATK_PLUS | 101755 헤로스리아 블루 허브잼 | 600000
+    bonus bSmatk,5;
+    # "10분간 S.MATK + 5"
+
+SC_VR_BOOK001 | 101522 환상총서 001 | 1800000
+    bonus bInt,5;
+    bonus bFlee,30;
+    # "INT + 5, FLEE + 30. 이동속도 증가 효과 부여"
+    # 이동속도는 보너스가 아니라 별도 상태다. 필요하면 아이템 쪽에서
+    # sc_start SC_SPEEDUP0 를 같이 걸어야 한다. 여기서는 뺐다.
+
+SC_VR_BOOK002 | 101523 환상총서 002 | 1800000
+    bonus bMaxHPrate,10;
+    bonus bMaxSPrate,5;
+    bonus2 bAddItemHealRate,508,500;
+    # "MHP + 10%. MSP + 5%. 노란허브의 회복력 500% 증가"
+    # 508 = 노란 허브(Yellow_Herb)
+
+SC_VR_BOOK003 | 101524 환상총서 003 | 1800000
+    bonus bLongAtkRate,10;
+    # "원거리 물리 데미지 10% 증가"
+
+SC_VR_BOOK007 | 101706 환상총서 007 | 1800000
+    bonus2 bMagicAtkEle,Ele_Dark,10;
+    bonus2 bMagicAtkEle,Ele_Holy,10;
+    bonus2 bMagicAtkEle,Ele_Water,10;
+    bonus2 bMagicAtkEle,Ele_Earth,10;
+    bonus2 bMagicAtkEle,Ele_Fire,10;
+    # "암,성,수,지,화속성 마법 데미지 10% 증가"
+    # 아이콘 설명이 다섯 줄로 하나씩 적어놔서 속성이 확실하다
+
+SC_VR_BOOK008 | 101837 환상총서 008 | 1800000
+    bonus2 bAddRace,RC_DemiHuman,7;
+    bonus2 bAddRace,RC_Player_Human,7;
+    bonus2 bMagicAddRace,RC_DemiHuman,7;
+    bonus2 bMagicAddRace,RC_Player_Human,7;
+    bonus2 bSubRace,RC_DemiHuman,7;
+    bonus2 bSubRace,RC_Player_Human,7;
+    # "인간형 적에게 주는 물리, 마법 데미지 7% 증가, 인간형 적에게 받는 데미지 7% 감소"
+    # rAthena 는 몬스터 인간형(RC_DemiHuman)과 플레이어(RC_Player_Human)가 갈린다.
+    # 클라이언트 "인간형" 은 둘 다 뜻하므로 양쪽에 건다.
+
+SC_VR_BOOK009 | 101834 환상총서 009 | 1800000
+    bonus bDef,400;
+    bonus bMdef,100;
+    # "DEF +400, MDEF +100"  — 아이콘 설명에도 같은 수치가 적혀 있다
+
+SC_KIEL_CARD | 23173 봉인된 키엘-D-01 카드 | 300000
+    bonus bDelayrate,-15;
+    # "글로벌 쿨타임 15% 감소" — 아이콘에도 "글로벌 쿨타임 -15%"
+
+SC_FLOWER_LEAF2 | 9582 화려한 꽃가지 | 1800000
+    bonus bFlee,30;
+    bonus bFlee2,2;
+    bonus bAspdRate,5;
+    bonus bVariableCastrate,-5;
+    # "30분간 Flee + 30, 완전회피 + 2, 공격 후 딜레이 5% 감소, 변동캐스팅 5% 감소"
+
+
+========================================================================
+맵 조건부 — 2개
+========================================================================
+
+SC_AROMA_OIL | 100150 아로마 오일 | 900000
+    if (strcharinfo(3) == "ba_bath") {
+       bonus2 bSubEle,Ele_All,10;
+       bonus2 bMagicSubDefEle,Ele_All,10;
+    }
+    # "바르문트 저택 내 [대욕장 메디타티오] 던전에서 15분간 등장하는
+    #  몬스터에게 받는 물리/마법 데미지 10% 감소"
+    # ba_bath = 대욕장 메디타티오 (navi_map_krpri.lub 에서 확인)
+    # rAthena 아이템 스크립트에 strcharinfo(3) 맵 판정 사례가 19건 있다.
+    # ※ 다만 그 19건은 전부 장비다. 상태이상 Script 가 맵 이동 때
+    #   다시 계산되는지는 실제로 켜보고 확인해야 한다.
+
+SC_HUNTING_EVENT | 23556 사냥꾼의 만찬 | 21600000
+    bonus2 bAddItemHealRate,516,2000;
+    bonus2 bAddItemHealRate,517,2000;
+    # "고구마, 고기 회복량 2000% 증가"
+    # 516 = 고구마(Sweet_Potato), 517 = 고기(Meat)
+
+
+========================================================================
+보류 — 3개 (근거가 모자라거나 이 방식으로 안 되는 것)
+========================================================================
+
+SC_VR_BOOK005 | 101835 환상총서 005 | 1800000
+    bonus bAspd,3;
+    # "ASPD+ 3, 유도공격 확률 10% 증가"
+    # ASPD 는 확실한데 "유도공격 확률" 에 대응하는 rAthena 보너스를 못 찾았다.
+    # 절반만 넣으면 안 되므로 통째로 보류한다.
+
+SC_FLOWER_LEAF3 | 23744 크림 국수 | 600000
+    # 두 출처가 어긋난다.
+    #   설명문 : "사용 시 HP 15% 회복, 10분간 ATK + 5% 증가"
+    #   아이콘 : "아담한 꽃가지 / MHP + 3% / MSP + 3%"
+    # 아이콘 이름부터 아이템과 다르다. 클라이언트가 아이콘을 재사용한 것으로
+    # 보이는데, 어느 쪽이 이 버프의 실제 효과인지 판단할 근거가 없다.
+
+SC_OVERLAPEXPUP2 | 23962 강화 말랑도 고양이 캔 | 1800000
+    # "경험치·잡경험치 20% 증가, 아이템 드롭률 20% 증가"
+    # 경험치와 드롭률은 bonus 가 아니라 서버 배율이다. status.yml 의
+    # Script 로 표현할 수 없고 rAthena 는 SC_EXPBOOST / SC_ITEMBOOST 를
+    # C++ 에서 따로 처리한다. 그 둘은 이미 서버에 있으니
+    # 아이템 쪽에서 sc_start SC_EXPBOOST,1800000,20; 처럼 거는 게 맞다.
+    # (새 상태를 만들 일이 아니다)

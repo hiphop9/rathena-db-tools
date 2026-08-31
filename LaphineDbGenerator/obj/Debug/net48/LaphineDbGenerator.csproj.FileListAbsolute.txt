@@ -1,0 +1,12 @@
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Debug\net48\LaphineDb_GRF.exe.config
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Debug\net48\LaphineDb_GRF.exe
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\bin\Debug\net48\LaphineDb_GRF.pdb
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Debug\net48\LaphineDbGenerator.csproj.AssemblyReference.cache
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Debug\net48\LaphineDbGenerator.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Debug\net48\LaphineDbGenerator.AssemblyInfoInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Debug\net48\LaphineDbGenerator.AssemblyInfo.cs
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Debug\net48\LaphineDbGenerator.csproj.CoreCompileInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Debug\net48\LaphineDbGenerator.csproj.Fody.CopyLocal.cache
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Debug\net48\LaphineDbGenerator.csproj.Fody.RuntimeCopyLocal.cache
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Debug\net48\LaphineDb_GRF.exe
+C:\Users\Skylove\Documents\tmp\tools\LaphineDbGenerator\obj\Debug\net48\LaphineDb_GRF.pdb

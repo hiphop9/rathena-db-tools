@@ -1,0 +1,189 @@
+클라이언트 lua 파일 지도
+========================================================================
+D:\Ragnarok\data1\luafiles514\lua files\**
+파일 540개 (그중 373개가 effecttool = 맵별 이펙트 배치라 제외, 나머지 167개 정리)
+
+이 문서는 "어느 파일에 무엇이 들어 있고, 툴이 그걸 쓰는가" 를 적은 것이다.
+실제로 전부 디컴파일해서 최상위 테이블과 첫 데이터 줄을 확인하고 썼다.
+
+표기
+  [O] 툴이 이미 쓰고 있다
+  [-] 서버 DB 와 무관 (클라이언트 화면·조작용)
+  [?] 서버 DB 에 쓸 수 있는데 아직 안 쓰는 것
+
+
+========================================================================
+1. 툴이 쓰고 있는 파일
+========================================================================
+
+[O] System\itemInfo_true.lub                                   (별도 위치)
+      tbl = { [id] = { identifiedDisplayName, identifiedResourceName,
+                       identifiedDescriptionName = { "..." }, slotCount, ClassNum } }
+      아이템 이름과 한글 설명문. 4단계 한글화와 아이템 종류 판별의 근거.
+      효과 수치가 문장으로 적혀 있다 ("15분간 ATK + 7%, MATK + 7%").
+
+[O] equipmentproperties\equipmentproperties.lub                 5,098,731
+      Item = { [id] = { Type, Stat = {...}, OnStartEquip = function() ... end } }
+      Combiitem = { [n] = { Item = { id, id }, OnStartEquip = ... } }
+      SkillGroup / RefiningBonus / GradeBonus
+      ★ 장비 효과의 본체. 항목 17,479개(Item 13,671 / Combiitem 3,808).
+      OnStartEquip 의 lua 를 rAthena bonus 구문으로 옮기는 게 변환기가 하는 일.
+      Item 표에서 OnStartEquip 이 있는 건 9,094개, 나머지는 Type·Stat 뿐이다.
+
+[O] datainfo\iteminfo.lub                                       5,737,706
+      itemInfo_true 의 원본 격. 같은 구조.
+
+[O] probabilityinfo\packageitem.lub                             2,594,707
+      tbl = { [상자id] = { { ItemID, Prob, Group }, ... } }
+      상자 구성품과 확률. 1·2단계의 item_group_db 생성 근거.
+
+[O] itemreform\itemreformsystem.lub                             1,004,685
+      ReformInfo / ReformItemList — 아이템 리폼(조율). 7단계.
+
+[O] skillinfoz\skilldescript.lub                                  913,255
+      SKILL_DESCRIPT = { [SKID] = { "설명줄", ... } }
+      스킬 한글명·설명. 4단계 스킬 한글화.
+
+[O] skillinfoz\skillinfolist.lub                                  426,206
+      SKILL_INFO_LIST = { [SKID] = { SkillName, MaxLv, SpAmount, ... } }
+      8단계(없는 스킬 보충)가 skill_db.yml 을 만들 때 쓴다.
+
+[O] skillinfoz\skillid.lub                                         47,130
+      SKID = { NV_BASIC = 1, ... } — 스킬 이름 ↔ 번호.
+
+[O] navigation\navi_mob_krpri.lub                                 229,927
+      Navi_Mob — 몹 한글 이름. 4단계 몹 한글화.
+
+[O] datainfo\lapineupgradebox.lub                                 208,471
+      tblLapineUpgradeBox = { targets = { ["이름"] = { ItemID, NeedRefineMin,
+                                TargetItems = { { "AegisName", id }, ... } } } }
+      라피네 업그레이드 상자. 3단계.
+      ★ TargetItems 의 { "이름", 번호 } 짝은 itemdbnametbl 에 없는 아이템의
+        AegisName 을 얻는 두 번째 이름표로도 쓴다 (0단계 자리표시 복구).
+
+[O] datainfo\lapineddukddakbox.lub                                172,572
+      tblLapineDdukddakBox — 라피네 뚝딱(합성) 상자. 재료만 있고 결과물은 없다.
+
+[O] itemdbnametbl.lub                                             147,626
+      ItemDBNameTbl = { AegisName = id }  또는  ["26_5_Circlet_AT"] = 401340
+      ★ 5,595건뿐이라 item_db 30,271개를 다 못 덮는다. 없으면 aegis_<번호> 가 된다.
+
+[O] datainfo\addrandomoptionnametable.lub                          16,047
+      NameTable_VAR — 랜덤옵션 한글명 ↔ 상수. 10단계에서 gnjoy 표와 잇는 다리.
+
+[O] hateffectinfo\hateffectids.lub                                  9,721
+      HatEFID = { HAT_EF_Blossom_Fluttering = 1, ... }  316개
+      5단계. script.hpp enum 순서가 곧 ID 라 끝에 덧붙이기만 한다.
+
+[O] (data\)itemmoveinfov5.txt                                     301,867
+      거래·보관·카트 제한. lua 가 아니라 텍스트.
+
+[O] (data\)itemslotcounttable.txt                                  19,054
+      슬롯 수.
+
+
+========================================================================
+2. 서버 DB 에 쓸 수 있는데 아직 안 쓰는 것
+========================================================================
+
+[?] stateicon\efstids.lub                                          35,863
+      EFST_IDs = { EFST_PROVOKE = 0, ..., EFST_NOODLE_FES_4 = 1399, ... }
+      ★ 상태이상(버프) 이름 ↔ 번호. rAthena 의 EFST_ 상수와 1:1.
+        SC_ 이름은 여기 없다. rAthena 관례가 EFST_XXX → SC_XXX 라 그대로 따온다.
+
+[?] stateicon\stateiconinfo.lub                                   171,575
+      StateIconList[EFST_IDs.EFST_NOODLE_FES_4] = {
+          haveTimeLimit = 1,
+          descript = { { "국수 축제 - 잔치 국수", COLOR_TITLE_BUFF },
+                       { "%s", COLOR_TIME }, { "ATK 및 MATK % 증가" } } }
+      ★ 버프 아이콘에 뜨는 설명. 다만 수치가 빠진 경우가 많다
+        ("ATK 및 MATK % 증가" — 몇 %인지 없음). 수치는 아이템 설명문 쪽이 낫다.
+        반대로 "DEF +400, MDEF +100"(VR_BOOK009)처럼 정확히 적힌 것도 있다.
+
+[?] enchant\enchantlist.lub                                     1,284,012
+      Table[n] = CreateEnchantInfo() — NPC 인챈트 시스템 전체.
+      어느 장비에 어떤 스톤을 어떤 확률로 박는지. item_db 와 직접 대응은 없지만
+      "이 스톤은 재료다" 를 판정하는 근거가 될 수 있다.
+
+[?] datainfo\petinfo.lub                                           37,711
+      PetNameTable / PetAccIDs — 펫 이름과 장신구.
+      펫 알 126개가 Script 를 못 만드는 건 GetPetRelationship 때문인데,
+      그건 pet_db.yml 소관이다. 이 파일이 그쪽 자료다.
+
+[?] datainfo\weapontable.lub                                       14,315
+      Weapon_IDs / BowTypeList / Expansion_Weapon_IDs — 무기 종류 분류.
+      2단계의 "계열" 판정을 보강할 수 있다.
+
+[?] datainfo\accessoryid.lub                                       96,664
+      ACCESSORY_IDs — 머리 장식 View ID.
+
+[?] datainfo\spriterobeid.lub / spriterobename.lub            9,647 / 49,656
+      SPRITE_ROBE_IDs / RobeNameTable — 걸칠것(로브) View ID.
+
+[?] skillinfoz\skilldelaylist.lub                                 258,394
+      SKILL_DELAY_LIST — 스킬 딜레이. 8단계가 skill_db 를 더 정확히 만들 수 있다.
+
+[?] skillinfoz\skilltreeview.lub                                   46,578
+      SKILL_TREEVIEW_FOR_JOB — 직업별 스킬트리. skill_tree.yml 대응.
+
+[?] selectpackage\selectpackageitem_cln.lub                        72,699
+      SelectPackageItemData — 선택 상자(고르는 상자) 구성.
+      packageitem 이 확률 상자라면 이건 선택형이다.
+
+[?] datainfo\jobname.lub / jobidentity.lub / npcidentity.lub
+      직업·NPC 이름과 번호. mob_db·job 판정 보조.
+
+
+========================================================================
+3. 서버 DB 와 무관 (클라이언트 화면·조작용)
+========================================================================
+
+[-] navigation\navi_npc/link/map/npcdistance/linkdistance_krpri.lub
+      길찾기 데이터. NPC 좌표와 맵 간 거리.
+[-] spreditinfo\* (11개)          스프라이트 레이어 순서·크기
+[-] adventureguide\* (10개)       모험 가이드 UI 문구
+[-] worldviewdata\* (5개)         월드맵 화면
+[-] cashemotion\* (5개)           감정표현 상품
+[-] optioninfo\* (4개)            게임 설정 화면
+[-] stylingshop\*                 미용실
+[-] dressroom\*                   드레스룸
+[-] damageskin\*                  데미지 폰트 스킨
+[-] emotion\*                     감정표현
+[-] quest\** (10개)               퀘스트 UI 목록
+[-] hotkey.lub / hotkey_v2.lub    단축키
+[-] wndinfo.lub / chatwndinfo\*   창 위치
+[-] msgstring_kr.lub              시스템 메시지
+[-] signboardlist.lub             간판
+[-] mapskydata.lub                하늘 배경
+[-] agit\*                        길드 아지트 맵 이름
+[-] battlefield\*                 전장 이름
+[-] seekparty\*                   파티 모집 UI
+[-] transparentitem\*             투명 아이템 표시
+[-] offsetitempos\*               아이템 표시 위치 보정
+[-] service_korea\*               한국 서버 설정(레벨 오라 등)
+[-] admin\*                       운영자용 직업 이름
+[-] effecttool\** (373개)         맵별 이펙트 배치
+
+
+========================================================================
+4. 알아둘 것
+========================================================================
+
+효과 수치는 클라이언트 두 곳에 흩어져 있다.
+  장비  → equipmentproperties.lub 의 OnStartEquip (구조화된 lua, 정확)
+  소모품 → itemInfo 설명문 (문장, 부정확)
+소모품 쪽은 구조화된 자료가 없다. 그래서 버프 물약을 자동 변환하려면
+문장을 읽어야 하는데, 어느 SC_ 상수에 붙일지가 문장으로는 안 정해진다.
+(rAthena 기존 소모품 574건으로 검증했더니 문구→상수 정확도가 12~71% 였다)
+
+상태이상을 서버에 새로 넣으려면 세 곳이 필요하다.
+  src\map\status.hpp   enum sc_type 에 SC_XXX 추가        (재컴파일)
+  db\re\status.yml     Status / Icon: EFST_XXX / Flags / Script
+  아이템 Script        sc_start SC_XXX,지속ms,값;
+클라이언트가 주는 건 EFST 이름·번호와 아이콘 설명뿐이고,
+"실제로 무슨 보너스를 주는가" 는 서버 데이터라 클라이언트에 없다.
+
+divine-pride API 는 클라이언트에 없는 것을 두 개 더 준다.
+  aegisScript                 SetBuff "EFST_NOODLE_FES_4" 900000 1
+                              → 어느 아이템이 어느 버프를 몇 초 거는지
+  equipmentPropertiesScript   equipmentproperties.lub 과 같은 내용

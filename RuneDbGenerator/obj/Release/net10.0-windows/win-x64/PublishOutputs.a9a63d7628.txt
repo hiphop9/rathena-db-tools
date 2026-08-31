@@ -1,0 +1,2 @@
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\publish\RuneDbGenerator.pdb
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\publish\RuneDbGenerator.exe

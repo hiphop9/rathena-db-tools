@@ -1,0 +1,15 @@
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\obj\Release\net48\ItemReformGenerator.csproj.AssemblyReference.cache
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\obj\Release\net48\ItemReformGenerator.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\obj\Release\net48\ItemReformGenerator.AssemblyInfoInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\obj\Release\net48\ItemReformGenerator.AssemblyInfo.cs
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\obj\Release\net48\ItemReformGenerator.csproj.CoreCompileInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\bin\Release\net48\ItemReformGenerator.exe.config
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\bin\Release\net48\ItemReformGenerator.exe
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\bin\Release\net48\ItemReformGenerator.pdb
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\bin\Release\net48\Encryption.dll
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\bin\Release\net48\ErrorManager.dll
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\bin\Release\net48\GRF.dll
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\bin\Release\net48\Utilities.dll
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\obj\Release\net48\ItemRefo.E6908AD6.Up2Date
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\obj\Release\net48\ItemReformGenerator.exe
+C:\Users\Skylove\Documents\tmp\tools\ItemReformGenerator\obj\Release\net48\ItemReformGenerator.pdb

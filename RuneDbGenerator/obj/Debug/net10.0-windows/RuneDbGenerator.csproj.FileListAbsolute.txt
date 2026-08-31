@@ -1,0 +1,15 @@
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\bin\Debug\net10.0-windows\RuneDbGenerator.exe
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\bin\Debug\net10.0-windows\RuneDbGenerator.deps.json
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\bin\Debug\net10.0-windows\RuneDbGenerator.runtimeconfig.json
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\bin\Debug\net10.0-windows\RuneDbGenerator.dll
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\bin\Debug\net10.0-windows\RuneDbGenerator.pdb
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\RuneDbGenerator.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\RuneDbGenerator.AssemblyInfoInputs.cache
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\RuneDbGenerator.AssemblyInfo.cs
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\RuneDbGenerator.csproj.CoreCompileInputs.cache
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\RuneDbGenerator.sourcelink.json
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\RuneDbGenerator.dll
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\refint\RuneDbGenerator.dll
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\RuneDbGenerator.pdb
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\RuneDbGenerator.genruntimeconfig.cache
+C:\Users\Skylove\Documents\Github\rathena\tools\RuneDbGenerator\obj\Debug\net10.0-windows\ref\RuneDbGenerator.dll

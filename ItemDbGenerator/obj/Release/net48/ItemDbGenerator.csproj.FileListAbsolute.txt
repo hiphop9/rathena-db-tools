@@ -1,0 +1,15 @@
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\obj\Release\net48\ItemDbGenerator.csproj.AssemblyReference.cache
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\obj\Release\net48\ItemDbGenerator.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\obj\Release\net48\ItemDbGenerator.AssemblyInfoInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\obj\Release\net48\ItemDbGenerator.AssemblyInfo.cs
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\obj\Release\net48\ItemDbGenerator.csproj.CoreCompileInputs.cache
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\ItemDbGenerator.exe.config
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\ItemDbGenerator.exe
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\ItemDbGenerator.pdb
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\obj\Release\net48\ItemDbGenerator.exe
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\obj\Release\net48\ItemDbGenerator.pdb
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\effect_rules.txt
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\manual_scripts.txt
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\laphine_rewards.txt
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\buff_status.txt
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\divinepride_cache.txt
