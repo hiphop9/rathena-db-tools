@@ -38,6 +38,113 @@ namespace ItemDbGenerator
                 }
             }
 
+            // --jobs <itemInfo.lub> <아이템번호>  : 장착 문구와 Jobs 판정을 보여준다
+            // --jobs-scan <itemInfo.lub>  : "장착 :" 문구 중 표가 못 읽는 것을 센다.
+            // 루아가 직업을 적어놓았는데 JobMap 에 그 이름이 없으면
+            // Jobs 가 빈 채로 남아 전 직업이 된다. 빠진 이름을 찾는 데 쓴다.
+            // --equiptext-dump <itemInfo.lub>  : "id<TAB>장착문구" 를 통째로 뽑는다.
+            // --gnjoy-opts <raffinebox.html>  : 뚝딱상자별 랜덤옵션 풀을 확인한다.
+            if (args.Length >= 2 && args[0] == "--gnjoy-opts")
+            {
+                var h = CostumeDbGenerator.DbText.Read(args[1]);
+                foreach (var kv in GnjoyRewards.ParseOptions(h))
+                {
+                    Console.WriteLine(kv.Key + "  (" + kv.Value.Count + "줄)");
+                    foreach (var g in kv.Value.GroupBy(x => x.Slot).OrderBy(x => x.Key))
+                    {
+                        Console.WriteLine("   " + g.Key + "옵션 : " + g.Count() + "종");
+                        foreach (var r in g.Take(3))
+                            Console.WriteLine("      " + r.Name + "  " + r.Min + "~" + r.Max + "  " + r.Rate);
+                    }
+                }
+                return 0;
+            }
+
+            // --view-dump <itemInfo.lub>  : "id<TAB>ClassNum" 을 뽑는다.
+            if (args.Length >= 2 && args[0] == "--view-dump")
+            {
+                foreach (var kv in CostumeDbGenerator.LuaItemInfo.Parse(args[1]))
+                    if (kv.Value.ClassNum > 0) Console.WriteLine(kv.Key + "' + chr(92) + 't" + kv.Value.ClassNum);
+                return 0;
+            }
+
+            if (args.Length >= 2 && args[0] == "--equiptext-dump")
+            {
+                try
+                {
+                    foreach (var kv in CostumeDbGenerator.LuaItemInfo.Parse(args[1]))
+                    {
+                        string v = EquipFields.EquipText(kv.Value.DescJoined);
+                        if (v.Length > 0) Console.WriteLine(kv.Key + "	" + v);
+                    }
+                    return 0;
+                }
+                catch (Exception ex) { Console.Error.WriteLine("실패: " + ex); return 1; }
+            }
+
+            if (args.Length >= 2 && args[0] == "--jobs-scan")
+            {
+                try
+                {
+                    var items = CostumeDbGenerator.LuaItemInfo.Parse(args[1]);
+
+                    // 장비만 본다. "장착 :" 은 펫 장비(장착 : 페코페코)와 상자
+                    // 설명(안에 든 장비 설명을 그대로 옮겨 적은 것)에도 나오는데,
+                    // 그건 직업 이름이 아니다. item_db_equip.yml 에 있는 것만 센다.
+                    var only = new HashSet<int>();
+                    if (args.Length >= 3)
+                    {
+                        string eq = Path.Combine(args[2], "db", "re", "item_db_equip.yml");
+                        if (File.Exists(eq))
+                            foreach (System.Text.RegularExpressions.Match mm in System.Text.RegularExpressions.Regex.Matches(CostumeDbGenerator.DbText.Read(eq),
+                                         @"(?m)^  - Id: (\d+)"))
+                                only.Add(int.Parse(mm.Groups[1].Value));
+                    }
+
+                    var miss = new Dictionary<string, int>(StringComparer.Ordinal);
+                    var sample = new Dictionary<string, int>(StringComparer.Ordinal);
+                    foreach (var kv in items)
+                    {
+                        if (only.Count > 0 && !only.Contains(kv.Key)) continue;
+                        string v = EquipFields.EquipText(kv.Value.DescJoined);
+                        if (v.Length == 0) continue;
+                        if (EquipFields.Jobs(kv.Value.DescJoined).Length > 0) continue;
+                        miss[v] = miss.TryGetValue(v, out int c) ? c + 1 : 1;
+                        if (!sample.ContainsKey(v)) sample[v] = kv.Key;
+                    }
+                    Console.WriteLine($"표가 못 읽는 장착 문구 {miss.Count}종");
+                    foreach (var kv in miss.OrderByDescending(x => x.Value))
+                        Console.WriteLine($"  {kv.Value,5}  {kv.Key}   (예: {sample[kv.Key]})");
+                    return 0;
+                }
+                catch (Exception ex) { Console.Error.WriteLine("실패: " + ex); return 1; }
+            }
+
+            if (args.Length >= 3 && args[0] == "--jobs")
+            {
+                try
+                {
+                    var items = CostumeDbGenerator.LuaItemInfo.Parse(args[1]);
+                    int want = int.Parse(args[2]);
+                    if (!items.TryGetValue(want, out var it))
+                    { Console.WriteLine("itemInfo 에 없습니다: " + want); return 1; }
+                    Console.WriteLine("DescJoined:");
+                    Console.WriteLine("  " + it.DescJoined);
+                    Console.WriteLine("ClassNum(View): " + it.ClassNum);
+                    Console.WriteLine("Costume: " + it.Costume);
+                    Console.WriteLine("SlotCount: " + it.SlotCount);
+                    Console.WriteLine("EquipText:");
+                    Console.WriteLine("  " + EquipFields.EquipText(it.DescJoined));
+                    Console.WriteLine("Jobs:");
+                    Console.WriteLine(EquipFields.Jobs(it.DescJoined));
+                    if (args.Length >= 4) { JobTiers.Load(args[3]); EquipFields.LoadKnownJobs(args[3]); }
+                    Console.WriteLine("Classes:");
+                    Console.WriteLine(EquipFields.Classes(it.DescJoined));
+                    return 0;
+                }
+                catch (Exception ex) { Console.Error.WriteLine("실패: " + ex); return 1; }
+            }
+
             // --grf-get <grf;grf...> <파일이름> <출력>  : GRF 에서 파일 하나를 꺼낸다
             if (args.Length >= 4 && args[0] == "--grf-get")
             {
@@ -78,7 +185,7 @@ namespace ItemDbGenerator
         ///   단계 끄기 : --no-stones --no-boxes --no-src --no-import --no-combos
         ///   단계 켜기 : --repair --npc --costume-equip --costume-combos --laphine --hateffect --gnjoy --reform --skill
         ///   한글화     : --kor (전체) 또는 --kor-item --kor-mob --kor-skill
-        ///                --kor-no-comment 를 주면 원본 영문 주석을 안 남긴다
+        ///                --kor-keep-original 을 주면 원본 영문을 주석으로 남긴다
         ///
         /// --apply 가 없으면 미리보기(저장 안 함).
         /// </summary>
@@ -126,7 +233,7 @@ namespace ItemDbGenerator
                 DoHatEffect = Flag("hateffect"),
                 DoReform = Flag("reform"),
                 DoSkill = Flag("skill"),
-                DoGnjoy = Flag("gnjoy"),
+                DoGnjoy = !Flag("no-gnjoy"),   // 기본으로 켜다. 끄면 뚝딱상자 9개가 죽은 채로 남는다.
                 GnjoyRefresh = Flag("gnjoy-refresh"),
                 HatEffectPath = Arg("hateffectids"),
                 ReformPath = Arg("itemreform"),
@@ -140,7 +247,7 @@ namespace ItemDbGenerator
                 DoKorItem = Flag("kor") || Flag("kor-item"),
                 DoKorMob = Flag("kor") || Flag("kor-mob"),
                 DoKorSkill = Flag("kor") || Flag("kor-skill"),
-                KorKeepOriginal = !Flag("kor-no-comment"),
+                KorKeepOriginal = Flag("kor-keep-original"),
 
                 PreserveScripts = !Flag("no-preserve"),
                 FixScripts = Flag("fix-scripts"),

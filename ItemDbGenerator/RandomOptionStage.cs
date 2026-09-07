@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.RegularExpressions;
 using CostumeDbGenerator;
 
@@ -47,7 +47,7 @@ namespace ItemDbGenerator
         private static readonly string[] NameTblFiles =
             { "addrandomoptionnametable.lub", "addrandomoptionnametable.lua" };
 
-        public static void Run(string rathenaRoot, string container, bool refresh,
+        public static void Run(string rathenaRoot, string container, string luaPath, bool refresh,
                                bool dryRun, bool backup,
                                List<string> log, List<string> warn)
         {
@@ -81,14 +81,27 @@ namespace ItemDbGenerator
                      .Cast<Match>().Select(m => m.Groups[1].Value), StringComparer.Ordinal);
 
             // 아이템 한글 이름
+            // 설명문은 "N종" 검사에 쓴다. 없으면 그 검사만 건너뛴다.
+            var luaDesc = new Dictionary<int, string>();
+            try
+            {
+                if (File.Exists(luaPath))
+                    foreach (var kv in LuaItemInfo.Parse(luaPath)) luaDesc[kv.Key] = kv.Value.DescJoined;
+            }
+            catch { }
+
             var koName = new Dictionary<string, string>(StringComparer.Ordinal);
+            var aegisId = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (string f in new[] { "item_db_equip.yml", "item_db_etc.yml", "item_db_usable.yml" })
             {
                 string p = Path.Combine(dbRe, f);
                 if (!File.Exists(p)) continue;
                 foreach (Match m in Regex.Matches(DbText.Read(p),
-                             @"(?m)^  - Id: \d+\r?\n    AegisName: (\S+)\r?\n    Name: (.*)"))
-                    koName[m.Groups[1].Value] = m.Groups[2].Value.Trim().Trim('"');
+                             @"(?m)^  - Id: (\d+)\r?\n    AegisName:\s+(\S+)\r?\n    Name: (.*)"))
+                {
+                    koName[m.Groups[2].Value] = m.Groups[3].Value.Trim().Trim('"');
+                    aegisId[m.Groups[2].Value] = int.Parse(m.Groups[1].Value);
+                }
             }
 
             string grpText = DbText.Read(grpF).Replace("\r\n", "\n");
@@ -123,6 +136,9 @@ namespace ItemDbGenerator
                 List<Row> rows;
                 if (!table.TryGetValue(ko, out rows)) continue;
 
+                string desc;
+                if (!luaDesc.TryGetValue(aegisId.TryGetValue(aegis, out int _id) ? _id : -1, out desc)) desc = "";
+
                 var built = new List<(int, string, int, int, int)>();
                 string? bad = null;
                 foreach (var r in rows)
@@ -138,6 +154,31 @@ namespace ItemDbGenerator
 
                 string gname = aegis.ToUpperInvariant();
                 if (haveGroup.Contains(gname)) { skipped.Add($"{aegis} - 그룹 {gname} 이 이미 있음"); continue; }
+
+                // 확률표가 잘려 있는지 두 가지로 본다.
+                //
+                // ① 설명문의 "N종" 과 칸 수
+                //    100580 암흑의 돌은 "2종의 랜덤옵션을 부여해준다" 인데
+                //    gnjoy 표에 그 항목만 "옵션라인" 칸이 없어 2줄뿐이다.
+                //    그대로 넣으면 1칸짜리가 되어 옵션이 하나만 붙는다.
+                // ② 칸마다 확률 합이 100% 근처인가
+                //    13종 × 7.6923% = 99.99% 가 정상이다. 합이 크게 모자라면
+                //    표 옆이 잘렸다는 뜻이다.
+                //
+                // 둘 다 지어내지 않고 경고만 한다. 서버는 조용하다.
+                int slots = built.Select(x => x.Item1).Distinct().Count();
+                int want = WantSlots(desc, aegis);
+                if (want > 0 && slots < want)
+                    warn.Add($"랜덤옵션: {aegis} ({ko}) 은 설명에 {want}종인데 "
+                             + $"확률표에서 {slots}칸밖에 못 읽었습니다 "
+                             + "(gnjoy 표에 옵션라인 칸이 빠져 있습니다).");
+                foreach (var g in built.GroupBy(x => x.Item1))
+                {
+                    int sum = g.Sum(x => x.Item5);
+                    if (sum < 9000)
+                        warn.Add($"랜덤옵션: {aegis} ({ko}) {g.Key}칸의 확률 합이 "
+                                 + $"{sum / 100.0:0.#}% 뿐입니다 ({g.Count()}종). 표가 잘렸을 수 있습니다.");
+                }
 
                 plan.Add((aegis, i, gname, built));
                 haveGroup.Add(gname);
@@ -197,19 +238,58 @@ namespace ItemDbGenerator
             public int Min, Max, Rate;
         }
 
-        /// <summary>표를 읽는다. rowspan 이 있어서 칸을 이어 받아야 한다.</summary>
+        /// <summary>
+        /// 확률표를 격자로 되살려 읽는다.
+        ///
+        /// gnjoy 표는 칸을 rowspan 으로 묶어둔다. 그런데 <b>"옵션라인" 셀 하나가
+        /// 여러 "랜덤옵션 부여 아이템" 에 걸쳐 있다.</b> 그럴 땐 그 아이템들이
+        /// 같은 옵션 풀을 함께 쓴다는 뜻이다.
+        ///
+        ///   1옵션(13종) ─┬─ 펜던트 세공용 원석   (1행)
+        ///                  ├─ 암흑의 돌          (2행)
+        ///                  └─ 선풍기 개조 키트    (10행)
+        ///   2옵션(13종) ── 같은 묶음
+        ///
+        /// 행마다 "그 행의 부여 아이템" 에만 넣으면 암흑의 돌은 2종짜리 한 칸이
+        /// 된다. 설명문은 "2종의 랜덤옵션" 인데 하나만 붙는다.
+        ///
+        /// 그래서 <b>옵션라인 셀이 새로 선언된 지점</b>을 구획의 시작으로 보고,
+        /// 한 구획에 걸친 부여 아이템 전부에 그 구획의 풀을 통째로 준다.
+        ///
+        /// 맞는지는 확률 합으로 확인했다. 이 방식으로 나눈 44구획이
+        /// <b>칸마다 전부 100%</b> 다. 행 단위로 넣었을 땐 15%·9%처럼 터무니없이
+        /// 모자란 것이 12건이었다.
+        /// </summary>
         private static Dictionary<string, List<Row>> Parse(string html)
         {
             var res = new Dictionary<string, List<Row>>(StringComparer.Ordinal);
             const int NC = 8;
             var carry = new Dictionary<int, (string V, int Left)>();
 
+            // 한 구획 = 같은 옵션라인 셀이 덮는 범위
+            var items = new List<string>();
+            var pool = new List<Row>();
+
+            void Flush()
+            {
+                if (items.Count == 0 || pool.Count == 0) { items.Clear(); pool.Clear(); return; }
+                foreach (string it in items)
+                {
+                    List<Row> lst;
+                    if (!res.TryGetValue(it, out lst)) res[it] = lst = new List<Row>();
+                    lst.AddRange(pool);
+                }
+                items.Clear(); pool.Clear();
+            }
+
             foreach (Match tr in Regex.Matches(html, @"<tr[^>]*>(.*?)</tr>", RegexOptions.Singleline))
             {
-                var cells = Regex.Matches(tr.Groups[1].Value, @"<(t[dh])([^>]*)>(.*?)</\1>", RegexOptions.Singleline);
+                var cells = Regex.Matches(tr.Groups[1].Value, @"<(t[dh])([^>]*)>(.*?)</\1>",
+                                          RegexOptions.Singleline);
                 if (cells.Count == 0) continue;
 
                 var row = new string[NC];
+                var fresh = new bool[NC];
                 int ci = 0;
                 foreach (Match c in cells)
                 {
@@ -218,6 +298,7 @@ namespace ItemDbGenerator
                     if (ci >= NC) break;
 
                     row[ci] = Text(c.Groups[3].Value);
+                    fresh[ci] = true;
                     var rs = Regex.Match(c.Groups[2].Value, @"rowspan=""?(\d+)");
                     if (rs.Success && int.Parse(rs.Groups[1].Value) > 1)
                         carry[ci] = (row[ci], int.Parse(rs.Groups[1].Value) - 1);
@@ -226,34 +307,35 @@ namespace ItemDbGenerator
                 while (ci < NC && carry.ContainsKey(ci) && carry[ci].Left > 0)
                 { row[ci] = carry[ci].V; carry[ci] = (carry[ci].V, carry[ci].Left - 1); ci++; }
 
-                string grp = row[0] ?? "";
-                string opt = row[4] ?? "";
-                if (grp.Length == 0 || opt.Length == 0) continue;
-                if (grp.Contains("랜덤옵션 부여")) continue;
+                string grp = row[0] ?? "", opt = row[4] ?? "";
+                if (grp.Contains("\ub79c\ub364\uc635\uc158 \ubd80\uc5ec")) continue;
 
                 int min, max;
                 if (!int.TryParse((row[5] ?? "").Trim(), out min)) continue;
                 if (!int.TryParse((row[6] ?? "").Trim(), out max)) continue;
-
                 double pc;
                 if (!double.TryParse((row[7] ?? "").Replace("%", "").Trim(),
                                      System.Globalization.NumberStyles.Any,
                                      System.Globalization.CultureInfo.InvariantCulture, out pc)) continue;
+                if (opt.Length == 0) continue;
 
-                // 옵션라인 칸은 "1옵션" 이 보통이지만 "1,2옵션" 도 있다.
-                // 그건 1번 칸과 2번 칸 양쪽에 붙는다는 뜻이다. 숫자만 뽑아
-                // 붙이면 12 가 되어 rAthena 가 "Slot number 12" 로 거부한다.
+                // "1\uc635\uc158" \uc774 \ubcf4\ud1b5\uc774\uc9c0\ub9cc "1,2\uc635\uc158" \ub3c4 \uc788\ub2e4. \uc22b\uc790\ub9cc \ub744\uc5b4
+                // \ubd99\uc774\uba74 12 \uac00 \ub418\uc5b4 rAthena \uac00 "Slot number 12" \ub85c \uac70\ubd80\ud55c\ub2e4.
                 var slots = Regex.Matches(row[2] ?? "", @"\d+").Cast<Match>()
                                  .Select(x => int.Parse(x.Value))
                                  .Where(x => x >= 1 && x <= 5)
                                  .Distinct().ToList();
                 if (slots.Count == 0) slots.Add(1);
 
-                List<Row> lst;
-                if (!res.TryGetValue(grp, out lst)) res[grp] = lst = new List<Row>();
+                // \uc635\uc158\ub77c\uc778 \uc140\uc774 \uc0c8\ub85c \uc120\uc5b8\ub418\uba74\uc11c 1\uc635\uc158\uc774\uba74 \uc0c8 \uad6c\ud68d\uc774\ub2e4.
+                if (fresh[2] && slots.Contains(1)) Flush();
+
+                if (grp.Length > 0 && !items.Contains(grp, StringComparer.Ordinal)) items.Add(grp);
                 foreach (int slot in slots)
-                    lst.Add(new Row { Slot = slot, Option = opt, Min = min, Max = max, Rate = (int)Math.Round(pc * 100) });
+                    pool.Add(new Row { Slot = slot, Option = opt, Min = min, Max = max,
+                                       Rate = (int)Math.Round(pc * 100) });
             }
+            Flush();
             return res;
         }
 
@@ -265,7 +347,7 @@ namespace ItemDbGenerator
         }
 
         /// <summary>클라이언트 옵션 이름표 → (gnjoy 표기 → 상수 후보들).</summary>
-        private static Dictionary<string, List<string>> LoadNameTable(string container, List<string> warn)
+        public static Dictionary<string, List<string>> LoadNameTable(string container, List<string> warn)
         {
             var res = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             string? found;
@@ -290,6 +372,16 @@ namespace ItemDbGenerator
                 }
             }
             return res;
+        }
+
+        /// <summary>설명문이 말하는 랜덤옵션 칸 수. 몰라면 0.</summary>
+        private static int WantSlots(string desc, string aegis)
+        {
+            if (desc.Length == 0) return 0;
+            var m = Regex.Match(desc, @"(\d+)\s*\uc885\s*\uc758?\s*\ub79c\ub364\uc635\uc158");
+            if (!m.Success) m = Regex.Match(desc, @"\ub79c\ub364\uc635\uc158\uc744?\s*(\d+)\s*\uc885");
+            int n;
+            return m.Success && int.TryParse(m.Groups[1].Value, out n) && n >= 1 && n <= 5 ? n : 0;
         }
 
         private static string Norm(string s) => Regex.Replace(s, @"\s+", " ").Trim();

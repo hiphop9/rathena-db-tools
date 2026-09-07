@@ -58,7 +58,10 @@ namespace ItemDbGenerator
         public bool DoKorItem;              // item_db  Name
         public bool DoKorMob;               // mob_db   Name
         public bool DoKorSkill;             // skill_db Description
-        public bool KorKeepOriginal = true; // 바꾼 영문 원본을 주석으로 남긴다
+        // 이름을 한글로 바꿔놓고 영문 원본을 주석으로 남기면 줄만 늘어난다.
+        // 이름은 루아에서 언제든 다시 뽑을 수 있으므로 기본은 안 남긴다.
+        // 남기려면 --kor-keep-original.
+        public bool KorKeepOriginal = false;
 
         public bool PreserveScripts = true;
         public bool FixScripts;             // 기존 Script 가 클라이언트와 다르면 교체
@@ -276,19 +279,28 @@ namespace ItemDbGenerator
             {
                 L("");
                 string cache = GnjoyRewards.CachePath("raffinebox.html");
-                LaphineRewardStage.Run(_o.RathenaRoot, _o.LuaPath, cache, _o.GnjoyRefresh,
+                LaphineRewardStage.Run(_o.RathenaRoot, _o.LuaPath, cache, fallback, _o.GnjoyRefresh,
                                        _o.DryRun, _o.Backup, Log, Warnings);
             }
 
             // 2·6단계가 이번 실행에서 만든 아이템그룹의 IG_ 상수를 채운다.
             // 0단계는 그보다 먼저 돌아서 놓친다.
-            if (_o.DoRepair)
+            //
+            // 이건 고치기(--repair)가 아니라 마무리다. itemdb.cpp 의
+            // ItemGroupDatabase 는 "IG_" + 그룹이름 을 script_get_constant 로 찾는다.
+            // 상수가 없으면 방금 넣은 그룹이 통째로 무시되고, 상자를 열어도
+            // 아무것도 안 나온다. 그룹을 넣었으면 상수까지 넣어야 끝난 것이다.
+            if (_o.DoSrc)
             {
                 L("");
                 L("╔══════════════════════════════════════════════════╗");
                 L("║  마무리 — 새로 만든 아이템그룹 상수                 ║");
                 L("╚══════════════════════════════════════════════════╝");
                 RepairStage.GroupConstantsOnly(_o.RathenaRoot, _o.DryRun, _o.Backup, Log, Warnings);
+            }
+
+            if (_o.DoRepair)
+            {
                 RepairStage.FamilyScriptsOnly(_o.RathenaRoot, _o.DryRun, _o.Backup, Log, Warnings);
                 RepairStage.LaphineScriptsOnly(_o.RathenaRoot, _o.DryRun, _o.Backup, Log, Warnings);
                 RepairStage.PlaceholderNamesOnly(_o.RathenaRoot, _o.NameTblPath, fallback,
@@ -318,7 +330,7 @@ namespace ItemDbGenerator
             if (_o.DoRandOpt)
             {
                 L("");
-                RandomOptionStage.Run(_o.RathenaRoot, fallback, _o.GnjoyRefresh,
+                RandomOptionStage.Run(_o.RathenaRoot, fallback, _o.LuaPath, _o.GnjoyRefresh,
                                       _o.DryRun, _o.Backup, Log, Warnings);
             }
 
@@ -351,6 +363,10 @@ namespace ItemDbGenerator
             // 2단계가 종류를 못 정해 '#' 로 막은 아이템이 있으면, 그걸 가리키는
             // 상자·리폼 참조도 같이 막는다. 안 그러면 서버가 뜰 때
             // "Unknown Item" 을 낸다. 검증(12단계)보다 먼저 해야 검증이 깨끗해진다.
+            // 예전부터 있던 장비의 Jobs 에서 빠진 직업을 채운다.
+            L("");
+            FillJobsStage.Run(_o.RathenaRoot, _o.LuaPath, _o.DryRun, _o.Backup, Log, Warnings);
+
             L("");
             SealDeadRefsStage.Run(_o.RathenaRoot, _o.DryRun, _o.Backup, Log, Warnings);
 

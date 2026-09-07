@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.RegularExpressions;
 using CostumeDbGenerator;
 
@@ -22,7 +22,7 @@ namespace ItemDbGenerator
         private static Encoding Cp949 => Encoding.GetEncoding(949);
 
         public static void Run(string rathenaRoot, string luaPath, string cachePath,
-                               bool refresh, bool dryRun, bool backup,
+                               string container, bool refresh, bool dryRun, bool backup,
                                List<string> log, List<string> warn)
         {
             log.Add("╔══════════════════════════════════════════════════╗");
@@ -74,7 +74,7 @@ namespace ItemDbGenerator
                 string p = Path.Combine(dbRe, f);
                 if (!File.Exists(p)) continue;
                 string s = DbText.Read(p);
-                foreach (Match m in Regex.Matches(s, @"(?m)^  - Id: (\d+)\r?\n    AegisName: (\S+)"))
+                foreach (Match m in Regex.Matches(s, @"(?m)^  - Id: (\d+)\r?\n    AegisName:\s+(\S+)"))
                 {
                     int id = int.Parse(m.Groups[1].Value);
                     id2aegis[id] = m.Groups[2].Value;
@@ -101,9 +101,21 @@ namespace ItemDbGenerator
                 int end = i + 1;
                 while (end < lines.Length && !Regex.IsMatch(lines[end], @"^#?  - Item:")) end++;
 
+                // 채울 대상은 두 가지다.
+                //   1. 이 툴이 남긴 TODO_UNKNOWN_REWARD_GROUP
+                //   2. rAthena 가 실제 그룹 이름으로 적어놓고 통째로 주석 처리한 것
+                //      (100579 펜던트 세공용 원석이 RewardGroup: PENDANTSTONEFORWORK 로
+                //       적혀 있는데 그 그룹이 item_group_db 에 없어 막혀 있었다)
+                // 둘 다 "그룹이 없어서 안 도는 항목" 이라 사정이 같다.
                 bool todo = false;
+                string declared = "";
                 for (int j = i; j < end; j++)
+                {
                     if (lines[j].Contains("TODO_UNKNOWN_REWARD_GROUP")) { todo = true; break; }
+                    var rg = Regex.Match(lines[j], @"^#[ \t]+RewardGroup:[ \t]*(\S+)");
+                    if (rg.Success) declared = rg.Groups[1].Value;
+                }
+                if (!todo && declared.Length > 0 && !haveGroup.Contains(declared)) todo = true;
                 if (!todo) continue;
 
                 string aegis = im.Groups[1].Value;
@@ -134,7 +146,8 @@ namespace ItemDbGenerator
                     continue;
                 }
 
-                string gname = aegis.ToUpperInvariant();
+                // 이미 적혀 있는 이름을 그대로 쓴다. 안 그러면 주석 안의 참조가 어긋난다.
+                string gname = declared.Length > 0 ? declared : aegis.ToUpperInvariant();
                 if (haveGroup.Contains(gname))
                 {
                     skipped.Add($"{aegis} - 그룹 {gname} 이 이미 있음");
@@ -245,6 +258,14 @@ namespace ItemDbGenerator
             Save(synth, string.Join(NL.ToString(), outp), backup, DbText.Cp949);
             log.Add("      저장: db/re/laphine_synthesis.yml");
 
+            // ── 랜덤옵션 그룹 ──
+            //
+            // 보상만 넣으면 물건은 나오는데 옵션이 하나도 안 붙는다.
+            // 100579 펜던트 세공용 원석 설명이 "랜덤옵션을 2종 부여할 수 있다" 인데
+            // 실제로 안 붙던 게 이것 때문이다. 확률표에 1옵션·2옵션 풀이 있다.
+            var optOf = BuildOptionGroups(rathenaRoot, container, html, plan.Select(x => x.Aegis).ToList(),
+                                          idName, aegis2id, backup, log, warn);
+
             // ── item_group_db.yml : 그룹 추가 ──
             var sb = new StringBuilder(groupText.TrimEnd(NL));
             foreach (var p in plan)
@@ -260,6 +281,9 @@ namespace ItemDbGenerator
                     sb.Append("            Item: ").Append(it.A).Append(NL);
                     if (it.Cnt != 1) sb.Append("            Amount: ").Append(it.Cnt).Append(NL);
                     sb.Append("            Rate: ").Append(it.Rate).Append(NL);
+                    string og;
+                    if (optOf.TryGetValue(p.Aegis, out og))
+                        sb.Append("            RandomOptionGroup: ").Append(og).Append(NL);
                 }
             }
             sb.Append(NL);
@@ -278,6 +302,125 @@ namespace ItemDbGenerator
                                     && w.Contains(needle)
                                     && w.Contains("RewardGroup 미정"));
             }
+        }
+
+        /// <summary>
+        /// 확률표의 뚝딱상자 랜덤옵션을 item_randomopt_group.yml 에 넣는다.
+        /// 상자 AegisName → 그 상자가 쓸 그룹 이름을 돌려준다.
+        ///
+        /// 한글 옵션명을 rAthena 상수로 옮기는 건 10단계와 같은 방법이다
+        /// (클라이언트 addrandomoptionnametable.lub). 상수가 갈리는 이름이 하나라도
+        /// 들어 있으면 그 상자는 만들지 않는다 — 잘못 고르면 엉뚝한 옵션이 붙는데
+        /// 서버는 조용하다.
+        /// </summary>
+        private static Dictionary<string, string> BuildOptionGroups(
+            string rathenaRoot, string container, string html, List<string> aegisList,
+            Dictionary<int, string> idName, Dictionary<string, int> aegis2id,
+            bool backup, List<string> log, List<string> warn)
+        {
+            var res = new Dictionary<string, string>(StringComparer.Ordinal);
+            string dbRe = Path.Combine(rathenaRoot, "db", "re");
+            string grpF = Path.Combine(dbRe, "item_randomopt_group.yml");
+            string optF = Path.Combine(dbRe, "item_randomopt_db.yml");
+            if (!File.Exists(grpF) || !File.Exists(optF)) return res;
+
+            var pools = GnjoyRewards.ParseOptions(html);
+            if (pools.Count == 0) return res;
+
+            var ko2opt = RandomOptionStage.LoadNameTable(container, warn);
+            if (ko2opt.Count == 0)
+            {
+                warn.Add("보상표: addrandomoptionnametable 을 못 읽어 랜덤옵션을 못 넣습니다.");
+                return res;
+            }
+            // gnjoy 는 백분율 서식을 때때로 통채로 지우고 쓴다.
+            //   클라이언트 "공격속도 증가(공격 후딜레이 %d%% 감소)"
+            //   gnjoy     "공격속도 증가(공격 후딜레이 감소)"
+            // 그래서 "%" 를 미리 때어낸 보조 대조표를 따로 둔다.
+            // 본 대조표가 먼저고, 거기서 못 찾을 때만 이걸 본다.
+            // 이쪽에서 둘 이상으로 갈리면 그냥 포기한다.
+            var alt = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var kv in ko2opt)
+            {
+                string k = Regex.Replace(kv.Key.Replace("%", ""), @"\s+", " ").Trim();
+                if (k.Length == 0 || ko2opt.ContainsKey(k)) continue;
+                List<string> lst;
+                if (!alt.TryGetValue(k, out lst)) alt[k] = lst = new List<string>();
+                foreach (string c in kv.Value) if (!lst.Contains(c)) lst.Add(c);
+            }
+
+            var known = new HashSet<string>(
+                Regex.Matches(DbText.Read(optF), @"(?m)^    Option: (\S+)")
+                     .Cast<Match>().Select(m => m.Groups[1].Value), StringComparer.Ordinal);
+
+            string text = DbText.Read(grpF).Replace("\r\n", NL.ToString());
+            var have = new HashSet<string>(
+                Regex.Matches(text, @"(?m)^    Group: (\S+)")
+                     .Cast<Match>().Select(m => m.Groups[1].Value), StringComparer.OrdinalIgnoreCase);
+            int nextId = Regex.Matches(text, @"(?m)^  - Id: (\d+)")
+                              .Cast<Match>().Select(m => int.Parse(m.Groups[1].Value))
+                              .DefaultIfEmpty(0).Max() + 1;
+
+            var sb = new StringBuilder(text.TrimEnd(NL));
+            int made = 0;
+            foreach (string aegis in aegisList)
+            {
+                int id;
+                string kname;
+                if (!aegis2id.TryGetValue(aegis, out id) || !idName.TryGetValue(id, out kname)) continue;
+                List<GnjoyRewards.OptRow> rows;
+                if (!pools.TryGetValue(kname, out rows) || rows.Count == 0) continue;
+
+                string gname = aegis.ToUpperInvariant() + "_OPT";
+                if (have.Contains(gname)) { res[aegis] = gname; continue; }
+
+                var conv = new List<(int Slot, string Opt, int Min, int Max, int Rate)>();
+                string bad = "";
+                foreach (var r in rows)
+                {
+                    List<string> cand;
+                    if (!ko2opt.TryGetValue(r.Name, out cand)
+                        && !alt.TryGetValue(Regex.Replace(r.Name, @"\s+", " ").Trim(), out cand))
+                    { bad = "이름표에 없는 옵션 '" + r.Name + "'"; break; }
+                    if (cand.Count > 1)
+                    { bad = "상수가 갈리는 옵션 '" + r.Name + "'"; break; }
+                    if (!known.Contains(cand[0]))
+                    { bad = "item_randomopt_db 에 없는 " + cand[0]; break; }
+                    conv.Add((r.Slot, cand[0], r.Min, r.Max, r.Rate));
+                }
+                if (bad.Length > 0)
+                {
+                    warn.Add("보상표: " + aegis + " 랜덤옵션을 만들지 못했습니다 - " + bad);
+                    continue;
+                }
+
+                sb.Append(NL).Append("  - Id: ").Append(nextId++).Append(NL);
+                sb.Append("    Group: ").Append(gname).Append(NL);
+                sb.Append("    Slots:").Append(NL);
+                foreach (var g in conv.GroupBy(x => x.Slot).OrderBy(x => x.Key))
+                {
+                    sb.Append("      - Slot: ").Append(g.Key).Append(NL);
+                    sb.Append("        Options:").Append(NL);
+                    foreach (var o in g)
+                    {
+                        sb.Append("          - Option: ").Append(o.Opt).Append(NL);
+                        sb.Append("            MinValue: ").Append(o.Min).Append(NL);
+                        sb.Append("            MaxValue: ").Append(o.Max).Append(NL);
+                        sb.Append("            Chance: ").Append(o.Rate).Append(NL);
+                    }
+                }
+                res[aegis] = gname; made++;
+                log.Add("        랜덤옵션 " + gname + " (" + conv.Count + "줄 / "
+                        + conv.Select(x => x.Slot).Distinct().Count() + "칸)");
+            }
+
+            if (made > 0)
+            {
+                sb.Append(NL);
+                Save(grpF, sb.ToString(), backup, DbText.Cp949);
+                log.Add("      저장: db/re/item_randomopt_group.yml (그룹 " + made + "개 추가)");
+            }
+            return res;
         }
 
         /// <summary>

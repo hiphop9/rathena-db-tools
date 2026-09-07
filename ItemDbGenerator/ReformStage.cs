@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.RegularExpressions;
 using CostumeDbGenerator;
 
@@ -92,7 +92,7 @@ namespace ItemDbGenerator
                 string p = Path.Combine(dbRe, f);
                 if (!File.Exists(p)) continue;
                 foreach (Match m in Regex.Matches(File.ReadAllText(p, LuaItemInfo.Cp949),
-                             @"(?m)^  - Id: (\d+)\r?\n    AegisName: (\S+)"))
+                             @"(?m)^  - Id: (\d+)\r?\n    AegisName:\s+(\S+)"))
                     id2aegis[int.Parse(m.Groups[1].Value)] = m.Groups[2].Value;
             }
 

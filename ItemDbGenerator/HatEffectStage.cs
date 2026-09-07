@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using CostumeDbGenerator;
 using System.Text.RegularExpressions;
 
@@ -284,7 +284,7 @@ namespace ItemDbGenerator
             for (int i = 0; i < blocks.Length; i++)
             {
                 string b = blocks[i];
-                var hm = Regex.Match(b, @"^  - Id: (\d+)\n    AegisName: (\S+)");
+                var hm = Regex.Match(b, @"^  - Id: (\d+)\n    AegisName:\s+(\S+)");
                 if (!hm.Success) continue;
                 if (b.Contains("hateffect")) continue;
                 if (Regex.IsMatch(b, @"sc_start\s+SC_\w+")) continue;

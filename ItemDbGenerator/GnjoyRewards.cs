@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -68,6 +68,18 @@ namespace ItemDbGenerator
             {
                 log.Add($"      확률표 캐시 사용 ({new FileInfo(cachePath).Length:N0} bytes)");
                 return File.ReadAllText(cachePath, Encoding.UTF8);
+            }
+
+            // 배포본은 exe 하나뿐이라 캐시 파일이 없다. 그럴 땐 exe 안에 넣어둔
+            // 사본을 쓴다. 이게 없으면 망이 안 되는 곳에서 9개 상자가 통째로 빠진다.
+            if (!refresh)
+            {
+                string? packed = DataFile.Read(System.IO.Path.GetFileName(cachePath));
+                if (packed != null && packed.Length > 0)
+                {
+                    log.Add($"      확률표 exe 내장본 사용 ({packed.Length:N0} chars)");
+                    return packed;
+                }
             }
 
             try
@@ -155,6 +167,96 @@ namespace ItemDbGenerator
         /// 한 페이지에 두 형식이 섞여 있다. &lt;th&gt; 쪽만 읽으면 이프리트
         /// 뚝딱상자(보상 272종)처럼 통째로 빠지는 상자가 생긴다.
         /// </summary>
+        /// <summary>확률표의 랜덤옵션 한 줄.</summary>
+        public class OptRow
+        {
+            public int Slot;
+            public string Name = "";
+            public int Min, Max, Rate;
+        }
+
+        /// <summary>
+        /// 뚝딱상자마다 붙는 랜덤옵션 풀을 읽는다.
+        ///
+        /// 보상표와 옵션표가 <b>같은 &lt;table&gt; 안에</b> 이어 붙어 있다.
+        ///
+        ///   뚝딱상자 이름 | 결과 아이템 이름 | 개수 | 확률      ← 보상
+        ///   펜던트 세공용 원석 | 타나토스의 목걸이 | 1 | 95%
+        ///   랜덤옵션 | 옵션 내용 | 최소값 | 최대값 | 확률       ← 여기서부터 옵션
+        ///   1옵션 | 공격속도 증가(...) | 3 | 5 | 7.6923%
+        ///
+        /// 상자 이름은 보상 쪽 rowspan 칸에만 있고 옵션 줄까지 이어지지 않는다.
+        /// 그래서 표 단위로 앞에서 읽은 상자 이름을 기억해 뒀다가 붙인다.
+        /// </summary>
+        public static Dictionary<string, List<OptRow>> ParseOptions(string html)
+        {
+            var res = new Dictionary<string, List<OptRow>>(StringComparer.Ordinal);
+
+            foreach (Match tm in Regex.Matches(html, @"<table[^>]*>(.*?)</table>",
+                                               RegexOptions.Singleline | RegexOptions.IgnoreCase))
+            {
+                string box = "";
+                bool inOpt = false;
+                string slotLabel = "";
+                int slotLeft = 0;
+
+                foreach (Match tr in Regex.Matches(tm.Groups[1].Value, @"<tr[^>]*>(.*?)</tr>",
+                                                   RegexOptions.Singleline | RegexOptions.IgnoreCase))
+                {
+                    var cells = Regex.Matches(tr.Groups[1].Value, @"<(t[dh])([^>]*)>(.*?)</\1>",
+                                              RegexOptions.Singleline | RegexOptions.IgnoreCase);
+                    if (cells.Count == 0) continue;
+                    var v = cells.Cast<Match>().Select(c => Text(c.Groups[3].Value)).ToList();
+
+                    // 옵션표가 시작되는 머리글
+                    if (v.Any(x => x == "옵션 내용")) { inOpt = true; slotLeft = 0; continue; }
+
+                    if (!inOpt)
+                    {
+                        // 보상 줄. 첫 칸에 rowspan 이 걸린 것이 상자 이름이다.
+                        var rs = Regex.Match(cells[0].Groups[2].Value, @"rowspan=""?(\d+)");
+                        if (rs.Success && v[0].Length > 0 && !v[0].Contains("옵션")) box = v[0];
+                        continue;
+                    }
+
+                    if (box.Length == 0) continue;
+
+                    // "1옵션" 은 rowspan 으로 여러 줄에 걸린다
+                    int at = 0;
+                    if (slotLeft <= 0)
+                    {
+                        if (v.Count < 5) continue;
+                        slotLabel = v[0];
+                        var rs = Regex.Match(cells[0].Groups[2].Value, @"rowspan=""?(\d+)");
+                        slotLeft = rs.Success ? int.Parse(rs.Groups[1].Value) : 1;
+                        at = 1;
+                    }
+                    else if (v.Count < 4) continue;
+
+                    slotLeft--;
+                    var sm = Regex.Match(slotLabel, @"(\d+)");
+                    if (!sm.Success) continue;
+                    int slot = int.Parse(sm.Groups[1].Value);
+                    if (slot < 1 || slot > 5) continue;
+
+                    string name = v[at];
+                    int min, max;
+                    if (!int.TryParse(v[at + 1], out min)) continue;
+                    if (!int.TryParse(v[at + 2], out max)) continue;
+                    var pm = Regex.Match(v[at + 3], @"^([\d.]+)\s*%$");
+                    if (!pm.Success) continue;
+                    double pc = double.Parse(pm.Groups[1].Value,
+                                             System.Globalization.CultureInfo.InvariantCulture);
+
+                    List<OptRow> lst;
+                    if (!res.TryGetValue(box, out lst)) res[box] = lst = new List<OptRow>();
+                    lst.Add(new OptRow { Slot = slot, Name = name, Min = min, Max = max,
+                                         Rate = (int)Math.Round(pc * 100) });
+                }
+            }
+            return res;
+        }
+
         private static void ParseSpanned(string html, Dictionary<string, List<Reward>> boxes)
         {
             const int NC = 4;

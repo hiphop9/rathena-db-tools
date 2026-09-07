@@ -13,3 +13,13 @@ C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\manual_sc
 C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\laphine_rewards.txt
 C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\buff_status.txt
 C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\divinepride_cache.txt
+C:\Users\Skylove\Documents\tmp\tools\ItemDbGenerator\bin\Release\net48\raffinebox.html
+C:\Users\Skylove\AppData\Local\Temp\claude\C--Users-Skylove-Documents-tmp-tools\073702e9-72a9-4bf5-b5b1-4dfe16cac173\scratchpad\tb\effect_rules.txt
+C:\Users\Skylove\AppData\Local\Temp\claude\C--Users-Skylove-Documents-tmp-tools\073702e9-72a9-4bf5-b5b1-4dfe16cac173\scratchpad\tb\manual_scripts.txt
+C:\Users\Skylove\AppData\Local\Temp\claude\C--Users-Skylove-Documents-tmp-tools\073702e9-72a9-4bf5-b5b1-4dfe16cac173\scratchpad\tb\laphine_rewards.txt
+C:\Users\Skylove\AppData\Local\Temp\claude\C--Users-Skylove-Documents-tmp-tools\073702e9-72a9-4bf5-b5b1-4dfe16cac173\scratchpad\tb\buff_status.txt
+C:\Users\Skylove\AppData\Local\Temp\claude\C--Users-Skylove-Documents-tmp-tools\073702e9-72a9-4bf5-b5b1-4dfe16cac173\scratchpad\tb\divinepride_cache.txt
+C:\Users\Skylove\AppData\Local\Temp\claude\C--Users-Skylove-Documents-tmp-tools\073702e9-72a9-4bf5-b5b1-4dfe16cac173\scratchpad\tb\raffinebox.html
+C:\Users\Skylove\AppData\Local\Temp\claude\C--Users-Skylove-Documents-tmp-tools\073702e9-72a9-4bf5-b5b1-4dfe16cac173\scratchpad\tb\ItemDbGenerator.exe.config
+C:\Users\Skylove\AppData\Local\Temp\claude\C--Users-Skylove-Documents-tmp-tools\073702e9-72a9-4bf5-b5b1-4dfe16cac173\scratchpad\tb\ItemDbGenerator.exe
+C:\Users\Skylove\AppData\Local\Temp\claude\C--Users-Skylove-Documents-tmp-tools\073702e9-72a9-4bf5-b5b1-4dfe16cac173\scratchpad\tb\ItemDbGenerator.pdb

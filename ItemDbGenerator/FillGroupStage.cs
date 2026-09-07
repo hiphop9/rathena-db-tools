@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using CostumeDbGenerator;
 using System.Text.RegularExpressions;
 
@@ -95,7 +95,7 @@ namespace ItemDbGenerator
                              // Name 줄이 없는 아이템이 109개 있다(1000565 SS_Charm 은
                              // AegisName 다음이 바로 Buy 다). Name 을 필수로 두면 그
                              // 109개가 빠져서 그 아이템을 담은 그룹이 비어 보인다.
-                             @"(?m)^  - Id: (\d+)\r?\n    AegisName: (\S+)\r?\n((?:(?!^  - Id: ).)*)",
+                             @"(?m)^  - Id: (\d+)\r?\n    AegisName:\s+(\S+)\r?\n((?:(?!^  - Id: ).)*)",
                              RegexOptions.Singleline))
                 {
                     int id = int.Parse(m.Groups[1].Value);

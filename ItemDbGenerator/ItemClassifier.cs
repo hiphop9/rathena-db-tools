@@ -209,12 +209,12 @@ namespace ItemDbGenerator
                         }
                         if (d.Contains("알 부화기"))
                         {
-                            k.Type = "PetEgg"; k.File = "item_db_etc.yml";
+                            k.Type = "PetEgg"; k.File = "item_db_equip.yml";
                             k.Reason = "설명문:휴대용 알 부화기"; return k;
                         }
                         if (petRelated)
                         {
-                            k.Type = "PetArmor"; k.File = "item_db_etc.yml";
+                            k.Type = "PetArmor"; k.File = "item_db_equip.yml";
                             k.Reason = "펫 친밀도 참조"; return k;
                         }
                         k.Type = "Armor"; return k;
@@ -264,7 +264,7 @@ namespace ItemDbGenerator
             }
             if (d.Contains("알 부화기"))
             {
-                k.Type = "PetEgg"; k.File = "item_db_etc.yml"; k.Confident = true;
+                k.Type = "PetEgg"; k.File = "item_db_equip.yml"; k.Confident = true;
                 k.Reason = "설명문:휴대용 알 부화기"; return k;
             }
             if (gye.Contains("의상") || it.Costume)

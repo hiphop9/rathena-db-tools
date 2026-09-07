@@ -146,6 +146,14 @@ namespace ItemDbGenerator
             if (!string.IsNullOrWhiteSpace(_o.GrfPath)) PullFromGrf();
             if (!File.Exists(_o.LuaPath)) { _r.Failed = true; _r.L("!!! itemInfo 를 찾지 못했습니다."); return _r; }
 
+            // 이 저장소 서버가 아는 직업 이름을 먼저 읽는다. 모르는 이름을
+            // Jobs 에 적으면 itemdb.cpp 가 전 직업으로 열어버린다.
+            EquipFields.LoadKnownJobs(_o.RathenaRoot);
+            JobTiers.Load(_o.RathenaRoot);   // Classes 를 map.hpp 에서 유도하려면 필요하다
+            if (EquipFields.KnownJobs.Count > 0)
+                _r.L($"      서버가 아는 직업 {EquipFields.KnownJobs.Count}종 "
+                     + (EquipFields.KnownJobs.Contains("DRUID") ? "(드루이드 있음)" : "(드루이드 없음)"));
+
             _r.L("[1/5] 클라이언트 자료 읽는 중...");
             var lua = LuaItemInfo.Parse(_o.LuaPath);
             _r.L($"      itemInfo {lua.Count:N0}건");
@@ -772,13 +780,17 @@ namespace ItemDbGenerator
 
                 sb.Append(EquipFields.Jobs(d));
 
+                // Jobs 만 적고 Classes 를 빼면 단계 제한이 없어진다. 나이트 워치
+                // 관을 그냥 리벨리온이 입게 된다. 이름이 가리키는 직업의 단계를
+                // map.hpp 에서 읽어 같이 적는다.
+                sb.Append(EquipFields.Classes(d));
+
                 // 악기는 남성, 채찍은 여성 전용이다. 안 적으면 rAthena 가
                 // "always male-only / female-only" 로 경고한다 (itemdb.cpp:1259).
-                if (kind.Type == "Weapon")
-                {
-                    if (kind.SubType == "Musical") sb.Append("    Gender: Male").Append(NL);
-                    else if (kind.SubType == "Whip") sb.Append("    Gender: Female").Append(NL);
-                }
+                // 악기·채찍만이 아니다. "민스트럴 전용" 반지처럼 방어구도
+                // 한쪽 성별만 가리키면 서버가 성별을 둔다.
+                string gd = EquipFields.Gender(d, kind.SubType);
+                if (gd.Length > 0) sb.Append("    Gender: ").Append(gd).Append(NL);
 
                 int lv = Num(d, LVL_PAT, 1);
                 if (lv <= 1 && dpi != null && dpi.RequiredLevel > 1) lv = dpi.RequiredLevel;

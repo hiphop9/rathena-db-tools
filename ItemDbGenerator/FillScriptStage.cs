@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using CostumeDbGenerator;
 using System.Text.RegularExpressions;
 
@@ -90,9 +90,24 @@ namespace ItemDbGenerator
                         continue;
                     }
 
-                    // 블록 끝(뒤쪽 빈 줄 앞)에 붙인다
+                    // 블록 끝에 붙이되, 뒤따르는 빈 줄·주석은 건너뛰고
+                    // 실제 내용이 있는 마지막 줄 뒤로 간다.
+                    //
+                    // 위 정규식은 "다음 '  - Id:' 전까지" 를 한 블록으로 잡는다.
+                    // 그래서 파일 끝에 붙는 "주석 처리한 아이템" 안내까지 딸려들어온다.
+                    // 그 뒤에 Script 를 넣으면 1270245 의 Script 가 108048 주석
+                    // 바깥으로 밀린다. 지금은 YAML 이 주석을 무시해 돌아가지만,
+                    // 나중에 그 '#' 를 떼면 Script 가 엉뚝한 아이템에 붙어버린다.
                     int end = m.Index + m.Length;
-                    while (end > m.Index && (sb[end - 1] == '\n' || sb[end - 1] == '\r')) end--;
+                    while (end > m.Index)
+                    {
+                        while (end > m.Index && (sb[end - 1] == '\n' || sb[end - 1] == '\r')) end--;
+                        int ls = end;
+                        while (ls > m.Index && sb[ls - 1] != '\n') ls--;
+                        string tail = sb.ToString(ls, end - ls);
+                        if (tail.Trim().Length == 0 || tail.TrimStart().StartsWith("#")) { end = ls; continue; }
+                        break;
+                    }
 
                     var add = new StringBuilder();
                     add.Append(eol).Append("    Script: |");

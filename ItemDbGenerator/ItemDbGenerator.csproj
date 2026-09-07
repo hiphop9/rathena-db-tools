@@ -28,6 +28,7 @@
     <!-- divine-pride 응답 캐시. 이게 있어야 API 키 없이도 아이템 종류를 정할 수
          있다. 없으면 종류를 못 정한 아이템이 무더기로 '#' 로 막힌다. -->
     <EmbeddedResource Include="divinepride_cache.txt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="raffinebox.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\CostumeDbGenerator\DbText.cs"         Link="Shared\DbText.cs" />

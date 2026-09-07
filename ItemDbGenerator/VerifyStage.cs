@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using CostumeDbGenerator;
 using System.Text.RegularExpressions;
 
@@ -48,12 +48,13 @@ namespace ItemDbGenerator
 
             // ── 살아있는 아이템 / 주석 처리된 아이템 ──
             //   주석 쪽은 '#' 로 시작하므로 살아있는 목록에 안 잡힌다.
+            // 서버가 search_aegisname 에서 소문자로 바꿔 찾으므로 여기도 같이 본다.
             var live = new HashSet<string>(
-                Regex.Matches(items, @"(?m)^    AegisName: (\S+)\s*$")
-                     .Cast<Match>().Select(m => m.Groups[1].Value));
+                Regex.Matches(items, @"(?m)^    AegisName:\s+(\S+)\s*$")
+                     .Cast<Match>().Select(m => m.Groups[1].Value), StringComparer.OrdinalIgnoreCase);
             var dead = new HashSet<string>(
-                Regex.Matches(items, @"(?m)^#    AegisName: (\S+)\s*$")
-                     .Cast<Match>().Select(m => m.Groups[1].Value));
+                Regex.Matches(items, @"(?m)^#    AegisName:\s+(\S+)\s*$")
+                     .Cast<Match>().Select(m => m.Groups[1].Value), StringComparer.OrdinalIgnoreCase);
 
             log.Add($"      아이템 {live.Count:N0}개" +
                     (dead.Count > 0 ? $" / 주석 처리 {dead.Count:N0}개" : ""));
@@ -69,6 +70,11 @@ namespace ItemDbGenerator
             int bad = 0;
             var found = new List<string>();   // 이번에 찾은 문제. 기준선과 견준다.
 
+            // ── Jobs 와 Classes 가 서로 맞나 ──
+            // 둘 다 통과해야 입는다. 교집합이 비면 아무도 못 입는데 서버는
+            // 오류를 내지 않는다. 그래서 여기서 안 잡으면 영영 못 찾는다.
+            bad += JobClass(rathenaRoot, equip, log, warn, found);
+
             // ── 아이템 참조 ──
             bad += Refs("item_group_db.yml", Yml("item_group_db.yml"),
                         @"(?m)^\s+Item: (\S+)\s*$", live, dead, log, warn, found);
@@ -82,8 +88,11 @@ namespace ItemDbGenerator
                         @"(?m)^\s+-\s*Item: (\S+)\s*$", live, dead, log, warn, found);
 
             // ── 스킬 이름 ──
+            // 이름 뒤에 주석이 붙은 것도 있다.
+            //   Name: LG_OVERBRAND_BRANDISH # Removed on kRO
+            // 예전 정규식은 줄 끝을 요구해서 이런 걸 "없는 스킬" 로 잘못 짚었다.
             var skills = new HashSet<string>(
-                Regex.Matches(Yml("skill_db.yml"), @"(?m)^\s*Name:\s*(\w+)\s*$")
+                Regex.Matches(Yml("skill_db.yml"), @"(?m)^\s*Name:\s*(\w+)\s*(?:#.*)?$")
                      .Cast<Match>().Select(m => m.Groups[1].Value.ToUpperInvariant()));
             var used = new HashSet<string>(
                 Regex.Matches(scripts, @"getskilllv\(\s*""(\w+)""")
@@ -94,7 +103,7 @@ namespace ItemDbGenerator
 
             // ── 상수 ──
             bad += Missing("아이템그룹 → IG_ 상수",
-                new HashSet<string>(Regex.Matches(Yml("item_group_db.yml"), @"(?m)^  - Group: (\w+)\s*$")
+                new HashSet<string>(Regex.Matches(Yml("item_group_db.yml"), @"(?m)^  - Group: (\w+)\s*(?:#.*)?$")
                                          .Cast<Match>().Select(m => m.Groups[1].Value)),
                 Set(Src("itemdb.hpp"), @"\bIG_(\w+)"), log, warn, found, upper: true);
 
@@ -127,12 +136,12 @@ namespace ItemDbGenerator
                 new HashSet<string>(Regex.Matches(Yml("laphine_synthesis.yml") + Yml("laphine_upgrade.yml"),
                                                   @"(?m)^\s*RewardGroup:\s*(\w+)\s*$")
                                          .Cast<Match>().Select(m => m.Groups[1].Value)),
-                Set(Yml("item_group_db.yml"), @"(?m)^  - Group: (\w+)\s*$"), log, warn, found, upper: true);
+                Set(Yml("item_group_db.yml"), @"(?m)^  - Group: (\w+)\s*(?:#.*)?$"), log, warn, found, upper: true);
 
             // ── 중복 ──
             bad += Dup("아이템 Id", items, @"(?m)^  - Id: (\d+)\s*$", log, warn, found);
-            bad += Dup("AegisName", items, @"(?m)^    AegisName: (\S+)\s*$", log, warn, found);
-            bad += Dup("아이템그룹", Yml("item_group_db.yml"), @"(?m)^  - Group: (\w+)\s*$", log, warn, found);
+            bad += Dup("AegisName", items, @"(?m)^    AegisName:\s+(\S+)\s*$", log, warn, found);
+            bad += Dup("아이템그룹", Yml("item_group_db.yml"), @"(?m)^  - Group: (\w+)\s*(?:#.*)?$", log, warn, found);
             bad += Dup("상태이상", Yml("status.yml"), @"(?m)^  - Status: (\w+)\s*$", log, warn, found);
 
             // ── 문법 ──
@@ -189,7 +198,7 @@ namespace ItemDbGenerator
                          // AegisName 다음이 바로 Buy 다). Name 을 필수로 두면
                          // 그 109개가 통째로 빠져서, 그걸 담은 상자가
                          // "구성품이 빠졌다" 로 잘못 잡힌다.
-                         @"(?m)^  - Id: (\d+)\r?\n    AegisName: (\S+)\r?\n((?:(?!^  - Id: ).)*)",
+                         @"(?m)^  - Id: (\d+)\r?\n    AegisName:\s+(\S+)\r?\n((?:(?!^  - Id: ).)*)",
                          RegexOptions.Singleline))
             {
                 int id = int.Parse(m.Groups[1].Value);
@@ -338,6 +347,61 @@ namespace ItemDbGenerator
 
 
         /// <summary>아이템 이름 참조. 주석 처리된 것을 가리키면 따로 알려준다.</summary>
+        /// <summary>
+        /// Jobs × Classes 교집합이 빈 장비를 찾는다.
+        ///
+        /// 실제로 걸린 것들:
+        ///   Jobs: Alitea + Classes: Fourth   — 알리테아는 JOBL_THIRD 라 4차가 아니다 (6개)
+        ///   Jobs: Karnos + Classes: Fourth   — 카르노스 계보엔 4차가 없다 (510200)
+        /// divine-pride 도 510200 을 "Karnos classes", 즉 단계 제한 없음으로 적어놨다.
+        /// </summary>
+        private static int JobClass(string rathenaRoot, string equip,
+                                    List<string> log, List<string> warn, List<string> found)
+        {
+            if (equip.Length == 0) return 0;
+            JobTiers.Load(rathenaRoot);
+            if (!JobTiers.Ready) { log.Add("      Jobs×Classes: src/map 을 못 읽어 건너뜁니다"); return 0; }
+
+            int n = 0;
+            var names = new List<string>();
+            foreach (Match m in Regex.Matches(equip,
+                         @"(?m)^  - Id: (\d+)\r?\n\    AegisName:\s+(\S+)\r?\n((?:(?!^  - Id: ).)*)",
+                         RegexOptions.Singleline))
+            {
+                var jm = Regex.Match(m.Groups[3].Value,
+                             @"(?m)^    Jobs:[ \t]*\r?\n((?:^#?      \S+:.*\r?\n)*)");
+                var cm = Regex.Match(m.Groups[3].Value,
+                             @"(?m)^    Classes:[ \t]*\r?\n((?:^#?      \S+:.*\r?\n)*)");
+                if (!jm.Success || !cm.Success) continue;
+
+                var jobs = Regex.Matches(jm.Groups[1].Value, @"(?m)^      (\S+): true")
+                                .Cast<Match>().Select(x => x.Groups[1].Value).ToList();
+                var cls = Regex.Matches(cm.Groups[1].Value, @"(?m)^      (\S+): true")
+                               .Cast<Match>().Select(x => x.Groups[1].Value).ToList();
+                if (jobs.Count == 0 || cls.Count == 0) continue;
+                if (JobTiers.CanAnyoneEquip(jobs, cls)) continue;
+
+                n++;
+                found.Add("직업단계|" + m.Groups[2].Value);
+                if (names.Count < 8)
+                {
+                    var can = JobTiers.TiersFor(jobs);
+                    names.Add($"{m.Groups[1].Value} {m.Groups[2].Value} "
+                              + $"(Jobs {string.Join(",", jobs)} / Classes {string.Join(",", cls)}"
+                              + $" → 이 Jobs 로 가능한 것: "
+                              + (can.Count > 0 ? string.Join(",", can) : "없음") + ")");
+                }
+            }
+            if (n == 0) return 0;
+
+            log.Add($"      Jobs×Classes: 아무도 못 입는 장비 {n}개");
+            foreach (string x in names) log.Add("        " + x);
+            if (n > 8) log.Add($"        ... 외 {n - 8}개");
+            warn.Add($"검증: Jobs 와 Classes 가 어긋나 아무도 못 입는 장비가 {n}개 있습니다. "
+                     + "서버는 오류를 내지 않으니 눈으로 확인해야 합니다.");
+            return n;
+        }
+
         private static int Refs(string what, string text, string rx,
                                 HashSet<string> live, HashSet<string> dead,
                                 List<string> log, List<string> warn, List<string> found)

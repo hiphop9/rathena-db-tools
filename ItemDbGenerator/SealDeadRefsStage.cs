@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.RegularExpressions;
 using CostumeDbGenerator;
 
@@ -33,16 +33,19 @@ namespace ItemDbGenerator
             if (!Directory.Exists(dbRe)) return;
 
             // ── 살아있는 아이템 이름 ──
-            var live = new HashSet<string>(StringComparer.Ordinal);
+            // 서버의 ItemDatabase::search_aegisname 은 이름을 소문자로 바꿔 찾는다.
+            // 대소문자를 따지면 item_reform 의 Ep172_Bh_knuck 이
+            // item_db 의 Ep172_Bh_Knuck 을 못 찾는 것으로 보여 멀줦한 참조를 막게 된다.
+            var live = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             int deadCount = 0;
             foreach (string f in new[] { "item_db_equip.yml", "item_db_etc.yml", "item_db_usable.yml" })
             {
                 string p = Path.Combine(dbRe, f);
                 if (!File.Exists(p)) continue;
                 string t = DbText.Read(p);
-                foreach (Match m in Regex.Matches(t, @"(?m)^    AegisName: (\S+)\s*$"))
+                foreach (Match m in Regex.Matches(t, @"(?m)^    AegisName:\s+(\S+)\s*$"))
                     live.Add(m.Groups[1].Value);
-                deadCount += Regex.Matches(t, @"(?m)^#    AegisName: (\S+)\s*$").Count;
+                deadCount += Regex.Matches(t, @"(?m)^#    AegisName:\s+(\S+)\s*$").Count;
             }
             if (live.Count == 0) return;
 
@@ -184,9 +187,42 @@ namespace ItemDbGenerator
                          @"(?m)^  - Item: (\S+)[ \t]*\r?$((?:(?!^  - Item: ).)*)",
                          RegexOptions.Singleline))
             {
-                if (live.Contains(m.Groups[1].Value)) continue;
-                ops.Add((m.Index, Trim(t, m.Index, m.Length), m.Groups[1].Value));
-                if (names.Count < 6 && !names.Contains(m.Groups[1].Value)) names.Add(m.Groups[1].Value);
+                if (!live.Contains(m.Groups[1].Value))
+                {
+                    ops.Add((m.Index, Trim(t, m.Index, m.Length), m.Groups[1].Value));
+                    if (names.Count < 6 && !names.Contains(m.Groups[1].Value)) names.Add(m.Groups[1].Value);
+                    continue;
+                }
+
+                // Requirements: 안쪽도 봐야 한다.
+                //
+                // 바깥 아이템이 멀줦해도 재료가 서버에 없으면 로더가 그 항목을
+                // 거부한다. 6단계가 주석을 푼 상자들이 여기 걸렸다 — 쉐도우 장비
+                // 재료 34종이 이 서버에 아직 없었다.
+                //
+                // 살아있는 재료가 하나도 안 남으면 항목 자체를 막는다.
+                var body = m.Groups[2].Value;
+                var dead = new List<Match>();
+                int alive = 0;
+                foreach (Match r in Regex.Matches(body, @"(?m)^      - Item: (\S+)[ \t]*\r?$"))
+                {
+                    if (live.Contains(r.Groups[1].Value)) { alive++; continue; }
+                    dead.Add(r);
+                }
+                if (dead.Count == 0) continue;
+
+                if (alive == 0)
+                {
+                    ops.Add((m.Index, Trim(t, m.Index, m.Length), m.Groups[1].Value));
+                    if (names.Count < 6 && !names.Contains(m.Groups[1].Value)) names.Add(m.Groups[1].Value);
+                    continue;
+                }
+                foreach (Match r in dead)
+                {
+                    int at = m.Groups[2].Index + r.Index;
+                    ops.Add((at, Trim(t, at, r.Length), r.Groups[1].Value));
+                    if (names.Count < 6 && !names.Contains(r.Groups[1].Value)) names.Add(r.Groups[1].Value);
+                }
             }
             if (ops.Count == 0) return 0;
 

@@ -1,14 +1,512 @@
-﻿
+﻿╔══════════════════════════════════════════════════╗
+║  0단계 — 기존 엔트리 교정                           ║
+╚══════════════════════════════════════════════════╝
+      AegisName 공백 4곳 정리 (Local01_Book, Local02_Book, C_18y_Hat_JP, Sin_Necklace_T)
+      깨진 문장부호 2곳 (item_db_equip.yml: 1곳 / item_db_etc.yml: 1곳)
+      대체 이름 6개 복구 (파일 2개)
+        aegis_480669 → Manteau_Of_Excution
+        aegis_480670 → Muffler_Of_Sharpshooter
+        aegis_480671 → Manteau_Of_Fighter
+        aegis_480672 → Manteau_Of_Champion
+        aegis_480673 → Muffler_Of_Scholar
+        aegis_480674 → Manteau_Of_Mage
+        item_combos.yml  WZ_METEORSTORM → WZ_METEOR  2곳
+        item_combos.yml  MG_FIREBOLTBOLT → MG_FIREBOLT  1곳
+      없는 스킬 이름 3곳 교정
+      Gradable 누락 13건 보충 (등급 옵션이 죽어 있었다)
+        400699  Asteria's Helm-LT
+        450385  Asteria's Armor-LT
+        510021  강화된 나이프
+        401175  천공의 룬 크라운(알리테아)
+        401172  천공의 룬 크라운(아크 메이지)
+        401217  천공의 룬 크라운(엘레멘탈 마스터)
+        401220  천공의 룬 크라운(영도사)
+        401218  "천공의 룬 크라운(신키로&시라누이)"
+        ... 외 5개
+
+╔══════════════════════════════════════════════════╗
+║  1단계 — 의상 / 인챈트 스톤                        ║
+╚══════════════════════════════════════════════════╝
+=== Costume DB Generator ===
+rAthena : C:\Users\Skylove\Documents\tmp\aa\rathena-Skylove
+모드    : 적용
+
+[0/6] GRF 에서 lua 찾는 중...
+      D:\Ragnarok\2026-09-02.grf;D:\Ragnarok\data.grf
+      packageitem          data\luafiles514\lua files\probabilityinfo\packageitem.lub  (2,931,576 bytes)
+      equipmentproperties  data\luafiles514\lua files\equipmentproperties\equipmentproperties.lub  (8,775,769 bytes)
+      itemmoveinfo         data\itemmoveinfov5.txt  (301,997 bytes)
+itemInfo: D:\Ragnarok\System\itemInfo_true.lub
+[1/6] itemInfo lua 읽는 중...
+      항목 23,051개
+[2/6] rAthena DB 읽는 중...
+      etc 10,085 / usable 6,424 / equip 13,054 / group 2,996
+      packageitem 읽는 중...
+      상자 구성표 2,687건 (id/prob/group 실데이터)
+      거래제한표 7,038건 (itemmoveinfov5)
+      equipmentproperties 읽는 중...
+      아이템 효과표 13,708건 / 스킬명 1,749건
+[3/6] 의상 스톤 분류 중...
+      (짝 못 찾은 스톤 68개 — 그 중 61개는 NPC 에 이미 있어 조치 불필요)
+        ※ NPC 에도 없음  25140  Bottom  리저렉션 스톤(하단)
+        ※ NPC 에도 없음  25207  Top     강화 SP흡수스톤(상단)
+        ※ NPC 에도 없음  25208  Robe    강화 SP흡수스톤(걸칠것)
+        ※ NPC 에도 없음  25209  Robe    강화 HP흡수스톤(걸칠것)
+        ※ NPC 에도 없음  25210  Top     강화 HP흡수스톤(상단)
+        ※ NPC 에도 없음  25226  Bottom  워터 필드 이펙트(하단)
+        ※ NPC 에도 없음  1000521  Dual    마이너캐스팅 스톤(듀얼)
+      스톤 442개 (신규 38개 / 인챈트카드 짝 확인 374개)
+[4/6] item_db_etc.yml 갱신 (의상 스톤 / 인챈트 카드)
+      스톤    추가 38 / 수정 24 / 재료라 Script 제거 1
+      인챈트  추가 38 / 수정 2
+      Script  자동생성 완전 38 / 일부 0 / 실패 1
+      기존 Script 대조   일치 265 / 불일치 11 / 수동로직 16  (보존했습니다. 경고 목록 확인)
+[5/6] 스톤 상자 (item_db_usable.yml / item_group_db.yml)
+      ENCHANT_STONE_BOX42: 구성품 79종 / 서브그룹 1개
+      ENCHANT_STONE_BOX43: 구성품 76종 / 서브그룹 1개
+      ENCHANT_STONE_BOX44: 구성품 79종 / 서브그룹 1개
+      ENCHANT_STONE_BOX_106224: 구성품 16종 / 서브그룹 1개
+      ENCHANT_STONE_BOX_106225: 구성품 15종 / 서브그룹 1개
+      ENCHANT_STONE_BOX_106226: 구성품 15종 / 서브그룹 1개
+      ENCHANT_STONE_BOX_106227: 구성품 15종 / 서브그룹 1개
+      상자 아이템 추가 7 / 수정 0
+      아이템그룹 추가 7
+      src/map/itemdb.hpp: 상수 7개 추가 (IG_ENCHANT_STONE_BOX42, IG_ENCHANT_STONE_BOX43, IG_ENCHANT_STONE_BOX44, IG_ENCHANT_STONE_BOX_106224, IG_ENCHANT_STONE_BOX_106225, IG_ENCHANT_STONE_BOX_106226, IG_ENCHANT_STONE_BOX_106227)
+      src/map/script_constants.hpp: export 7개 추가
+
+[6/6] 저장
+      저장: db\re\item_db_etc.yml
+      저장: db\re\item_db_usable.yml
+      저장: db\re\item_group_db.yml
+      저장: src\map\itemdb.hpp
+      저장: src\map\script_constants.hpp
+
+=== 완료 (경고 11건) ===
+
+╔══════════════════════════════════════════════════╗
+║  2단계 — 나머지 누락 아이템                        ║
+╚══════════════════════════════════════════════════╝
+=== Item DB Generator ===
+rAthena : C:\Users\Skylove\Documents\tmp\aa\rathena-Skylove
+모드    : 적용
+
+[0/5] GRF 에서 자료 찾는 중...
+      itemdbnametbl.lub          (301,295 bytes)
+      itemslotcounttable.txt     (19,054 bytes)
+      itemreformsystem.lub       (677,844 bytes)
+      skilldescript.lub          (1,041,245 bytes)
+      서버가 아는 직업 152종 (드루이드 있음)
+[1/5] 클라이언트 자료 읽는 중...
+      itemInfo 23,051건
+      효과표 13,708건 / 세트효과 3,803건
+      상자 구성표 2,687건
+      조율 도구 161개
+      이름표 5,628건
+      거래제한 7,038건
+      슬롯표 902건
+      한글 스킬명 2,394개 (그 중 서버에 없는 스킬 18개 → 주석으로 출력)
+      수동 스크립트 1건
+      효과규칙 88개
+[2/5] 서버 item_db 읽는 중...
+      서버 아이템 29,646건
+      → 서버에 없는 아이템 668건
+[3/5] 아이템 생성...
+      divine-pride 캐시만 사용 (API 키 없음 — 새 아이템은 조회 못 함)
+      API 조회  성공 0 / 정보없음 0 / 실패 0 / 캐시 305
+      활성 668 / 주석 0 / Script 자동생성 28 / 재료라 Script 제외 3
+        divine-pride:3                           70
+        divine-pride:5                           63
+        divine-pride:7                           6
+        divine-pride:Regeneration → Healing      11
+        equipProp:armor                          87
+        equipProp:card                           205
+        equipProp:Mweapon                        66
+        equipProp:Rweapon                        4
+        packageitem 에 구성품 있음 → 상자                1
+        계열:쉐도우 장비                                30
+        상자/패키지 · divine-pride:Cash               51
+        상자/패키지 · divine-pride:Usable             73
+        설명문:휴대용 알 부화기                            1
+      상자 그룹 125개 추가
+[4/5] 세트효과...
+      세트효과 추가 236
+[5/5] 저장
+      저장: item_db_equip.yml
+      저장: item_db_etc.yml
+      저장: item_db_usable.yml
+      저장: item_group_db.yml
+      저장: item_combos.yml
+
+╔══════════════════════════════════════════════════╗
+║  3단계 — 라피네 상자                               ║
+╚══════════════════════════════════════════════════╝
+      lapineupgradebox.lub  (258,880 bytes)
+      업그레이드 상자 155종
+      lapineddukddakbox.lub  (270,801 bytes)
+      뚝딱(합성) 상자 228종
+      item_db 아이템 30,314건
+      저장: laphine_upgrade.yml
+        Active = 155
+        PreservedOnly = 2
+        PlaceholderNames = 5
+      저장: laphine_synthesis.yml
+        Active = 179
+        CommentedEntries = 49
+      보상 후보 주석 39건 (설명문 추정, 정밀도 약 92% - 확인 필요)
+
+╔══════════════════════════════════════════════════╗
+║  5단계 — 모자 효과 (HAT_EF_)                       ║
+╚══════════════════════════════════════════════════╝
+      hateffectids.lub  (17,473 bytes)
+      클라이언트 효과 316개 (최대 316)
+      서버 상수 292개
+      상수 24개 추가 (ID 293 ~ 316)
+        FOOTPRINT_EF_FOOTPRINT_FOX
+        FOOTPRINT_EF_FOOTPRINT_MUSHROOM
+        HAT_EF_C_SUNSET_SHRINE
+        HAT_EF_C_HILL_SHRINE
+        HAT_EF_C_FAIRY_HOTAIR_BALLOON
+        HAT_EF_C_LIGHT_TOWER
+        HAT_EF_C_JUBILEE_CLOCKTOWER
+        HAT_EF_C_26_DANO_DRAGON_TW
+        HAT_EF_C_KIWIS_PEAK
+        HAT_EF_C_LIBERTY_FORT
+        HAT_EF_C_PEACE_GATE
+        HAT_EF_C_SANDSTONE_MONOLITH
+        HAT_EF_C_TWIN_PEAKS
+        HAT_EF_C_QUALIFIER26_1ST
+        HAT_EF_C_QUALIFIER26_2ND
+        ... 외 9개
+      저장: src/map/script.hpp
+      저장: src/map/script_constants.hpp
+      ※ 서버 재컴파일이 필요합니다.
+      아이템 hateffect 12건 추가
+        20407  C_Subject_Aura_Red → HAT_EF_SUBJECT_AURA_RED
+        20614  C_Kyel_hyre_Ulti_TW → HAT_EF_C_KYEL_HYRE_ULTI_TW
+        20622  C_2023RTC_S_Robe1 → HAT_EF_2023RTC_S_ROBE1
+        20623  C_2023RTC_S_Robe2 → HAT_EF_2023RTC_S_ROBE2
+        20624  C_2023RTC_S_Robe3 → HAT_EF_2023RTC_S_ROBE3
+        31803  C_Cons_Of_Wind → HAT_EF_CONS_OF_WIND
+        400081  C_2020RTC_Imp_TW → HAT_EF_C_2020RTC_IMP_TW
+        410078  C_2021RTC_Headset_TW → HAT_EF_C_2021RTC_HEADSET_TW
+        420199  Ghost_Fire → HAT_EF_GHOST_FIRE
+        420222  C_Consecrate_F_Aureola → HAT_EF_C_CONSECRATE_F_AUREOLA
+        420381  Atque_Poenitentia → HAT_EF_ATQUE_POENITENTIA
+        430001  C_Helm_Of_Ra → HAT_EF_C_HELM_OF_RA
+      저장: db/re/item_db_equip.yml
+
+╔══════════════════════════════════════════════════╗
+║  7단계 — 아이템 리폼 (item_reform.yml)             ║
+╚══════════════════════════════════════════════════╝
+      itemreformsystem.lub  (677,844 bytes)
+      이름표 5,628건
+      리폼 항목 2,034건
+      리폼 아이템 161개
+      추가 30개 / 이미 있음 131개
+      저장: item_reform.yml
+
+╔══════════════════════════════════════════════════╗
+║  6단계 — 라피네 보상 (gnjoy 공식 확률표)            ║
+╚══════════════════════════════════════════════════╝
+      확률표 캐시 사용 (713,559 bytes)
+      확률표 상자 48개 / 항목 2,924
+      수동 보상표 1개 상자 (laphine_rewards.txt)
+      설명문에서 보상 확정 35개
+      gnjoy 표 밖에서 36개 (설명문 / laphine_rewards.txt)
+      채울 수 있는 상자 46개
+        Skill_Sha_M_S_Weapon       SKILL_SHA_M_S_WEAPON (보상 24종)
+        Skill_Sha_M_S_Shield       SKILL_SHA_M_S_SHIELD (보상 24종)
+        Skill_Sha_M_S_Pendant      SKILL_SHA_M_S_PENDANT (보상 24종)
+        Skill_Sha_M_S_Earing       SKILL_SHA_M_S_EARING (보상 24종)
+        Skill_Sha_M_S_Shoes        SKILL_SHA_M_S_SHOES (보상 24종)
+        Skill_Sha_M_S_Armor        SKILL_SHA_M_S_ARMOR (보상 24종)
+        EnchantStone_Recipe_3m     ENCHANTSTONE_RECIPE_3M (보상 9종)
+        PendantStoneForWork        PENDANTSTONEFORWORK (보상 3종)
+        Shadow_Mix_Recipe2         SHADOW_MIX_RECIPE2 (보상 771종)
+        If_Shadow_Mix_Recipe       IF_SHADOW_MIX_RECIPE (보상 272종)
+        Egirnion_Box               EGIRNION_BOX (보상 6종)
+        EXPShadow_Mix              EXPSHADOW_MIX (보상 1종)
+        Bs_Item_M_S_57             BS_ITEM_M_S_57 (보상 1종)
+        Bs_Item_M_S_58             BS_ITEM_M_S_58 (보상 1종)
+        Bs_Item_M_S_59             BS_ITEM_M_S_59 (보상 1종)
+        Freedom_Stick_Cube         FREEDOM_STICK_CUBE (보상 1종)
+        Blessed_Knife_Cube         BLESSED_KNIFE_CUBE (보상 1종)
+        EXPShadow_Mix2             EXPSHADOW_MIX2 (보상 1종)
+        Mocadas_Slabs1             MOCADAS_SLABS1 (보상 1종)
+        Mocadas_Slabs2             MOCADAS_SLABS2 (보상 1종)
+        Mocadas_Slabs3             MOCADAS_SLABS3 (보상 1종)
+        Mocadas_Slabs4             MOCADAS_SLABS4 (보상 1종)
+        Mocadas_Slabs5             MOCADAS_SLABS5 (보상 1종)
+        Mocadas_Slabs6             MOCADAS_SLABS6 (보상 1종)
+        Mocadas_Slabs7             MOCADAS_SLABS7 (보상 1종)
+        Mocadas_Slabs8             MOCADAS_SLABS8 (보상 1종)
+        Mocadas_Slabs9             MOCADAS_SLABS9 (보상 1종)
+        Mocadas_Slabs10            MOCADAS_SLABS10 (보상 1종)
+        Mocadas_Slabs11            MOCADAS_SLABS11 (보상 1종)
+        Mocadas_Slabs12            MOCADAS_SLABS12 (보상 1종)
+        Mocadas_Slabs13            MOCADAS_SLABS13 (보상 1종)
+        Mocadas_Slabs14            MOCADAS_SLABS14 (보상 1종)
+        Mocadas_Slabs15            MOCADAS_SLABS15 (보상 1종)
+        Mocadas_Slabs16            MOCADAS_SLABS16 (보상 1종)
+        Mocadas_Slabs17            MOCADAS_SLABS17 (보상 1종)
+        Mocadas_Slabs18            MOCADAS_SLABS18 (보상 1종)
+        Mocadas_Slabs19            MOCADAS_SLABS19 (보상 1종)
+        Mocadas_Slabs20            MOCADAS_SLABS20 (보상 1종)
+        Mocadas_Slabs21            MOCADAS_SLABS21 (보상 1종)
+        Mocadas_Slabs22            MOCADAS_SLABS22 (보상 1종)
+        Mocadas_Slabs23            MOCADAS_SLABS23 (보상 1종)
+        Bs_Item_M_S_60             BS_ITEM_M_S_60 (보상 1종)
+        Bs_Item_M_S_61             BS_ITEM_M_S_61 (보상 1종)
+        Bs_Item_M_S_62             BS_ITEM_M_S_62 (보상 1종)
+        Bs_Item_M_S_63             BS_ITEM_M_S_63 (보상 1종)
+        Mocadas_Slabs24            MOCADAS_SLABS24 (보상 1종)
+      저장: db/re/laphine_synthesis.yml
+        랜덤옵션 PENDANTSTONEFORWORK_OPT (26줄 / 2칸)
+      저장: db/re/item_randomopt_group.yml (그룹 1개 추가)
+      저장: db/re/item_group_db.yml (그룹 46개 추가)
+      src/map/itemdb.hpp: 상수 46개 추가
+      src/map/script_constants.hpp: export 46개 추가
+      ※ 서버 재컴파일이 필요합니다.
+
+╔══════════════════════════════════════════════════╗
+║  마무리 — 새로 만든 아이템그룹 상수                 ║
+╚══════════════════════════════════════════════════╝
+      IG_ 상수 없는 아이템그룹 125개
+        IG_2025_XMAS_PACK_1
+        IG_2025_XMAS_PACK_2
+        IG_2025_XMAS_PACK_3
+        IG_2025_XMAS_PACK_4
+        IG_2025_XMAS_PACK_5
+        IG_2026_LUNARNEWYEAR_BOX1
+        IG_2026_LUNARNEWYEAR_BOX2
+        IG_2026_PRONTERA_BOX
+        IG_24TH_ATTENDANCE_1
+        IG_24TH_ATTENDANCE_10
+        src/map/itemdb.hpp: 상수 125개 추가
+        src/map/script_constants.hpp: export 125개 추가
+        ※ 서버 재컴파일이 필요합니다.
+      형제 스크립트 2건 보충
+        105210  Amp_Blueprint20 → item_reform();
+        105211  Mocadas_Slabs24 → laphine_synthesis();
+      저장: item_db_usable.yml
+      라피네 창 스크립트 3건 보충 (없으면 창이 안 열린다)
+        106502  26_3_MidHat_UP → laphine_upgrade();
+        106844  26_4_Robe_Up → laphine_upgrade();
+        107026  26_5_BottomHat_UP → laphine_upgrade();
+      대체 이름 5개 복구 (파일 3개)
+        aegis_400998 → S_Circlet_Of_Time_KR
+        aegis_420799 → 26_5_BottomHat1
+        aegis_420800 → 26_5_BottomHat2
+        aegis_420801 → 26_5_BottomHat3
+        aegis_420802 → 26_5_BottomHat4
+╔══════════════════════════════════════════════════╗
+║  마무리 — 비어 있는 Script 채우기                   ║
+╚══════════════════════════════════════════════════╝
+      item_db_equip.yml: 25건
+        1270184  M.알리테아 슈즈 쉐도우
+        1270186  M.알리테아 펜던트 쉐도우
+        1270185  M.알리테아 이어링 쉐도우
+        480833  잠식하는 정적의 망토
+        480832  거침없는 정적의 망토
+        480831  잠식하는 파멸의 망토
+        480781  거침없는 파멸의 망토
+        490931  청염 마력의 브로치
+        490930  청염 마력의 반지
+        1270183  M.알리테아 아머 쉐도우
+        401171  천공의 룬 크라운(쉐도우 크로스)
+        401176  진노의 관(알리테아)
+        400999  타임 디멘션즈 룬 크라운(알리테아)
+        610093  천공의 슬래셔
+        590104  모카다스 가르즈
+        520052  퓨리어스 액스
+        520047  플러시 그라인더 액스
+        620059  디멘션즈 네이처 액스
+        620064  슬래쉬 춉춉 부스터 액스
+        510193  디멘션즈 네이처 대거
+        ... 외 5개
+      만들 효과가 없는 아이템 9,362개는 건너뜀
+      펫 알 126개는 pet_db.yml 소관이라 건너뜀
+      새 그룹 IG_R_EP1921_BOSS — 105617 "에피소드 19-21 보스 카드첩" 구성품 12종
+╔══════════════════════════════════════════════════╗
+║  마무리 — 상자 구성품을 클라이언트에 맞추기          ║
+╚══════════════════════════════════════════════════╝
+      새 그룹 1개
+      구성품 추가 — 상자 52개 / 927종
+        617  오래된 보라색 상자 — 243종
+        603  오래된 파란상자 — 166종
+        644  선물상자 — 62종
+        664  선물상자 — 62종
+        665  선물상자 — 62종
+        666  선물상자 — 62종
+        667  선물상자 — 62종
+        100127  라그마블 의상 상자 — 34종
+        ... 외 44개
+      클라이언트에 없어 주석 처리 — 상자 37개 / 882종
+        지운 게 아니라 # 로 남겼습니다. 되살리려면 # 만 떼면 됩니다.
+        617  오래된 보라색 상자 — 612종
+        603  오래된 파란상자 — 186종
+        22825  헤이담 펠로우 — 20종
+        12106  보석함 — 5종
+        101166  크로스 이벤트 상자 — 5종
+        22853  RO STOVE 4월 선물상자(2025) — 4종
+        22860  RO STOVE 11월 선물상자(2025) — 4종
+        100127  라그마블 의상 상자 — 4종
+        ... 외 29개
+      서브그룹 번호를 클라이언트에 맞춤 35건
+        (번호만 바꿉니다. 상자가 주는 개수는 그대로입니다)
+        IG_Quiver SubGroup 1 → 6
+        IG_Accesory SubGroup 1 → 6
+        IG_Mask SubGroup 1 → 6
+        IG_RedBox_2 SubGroup 1 → 6
+        IG_YellowBox SubGroup 1 → 6
+        IG_OldGiftBox SubGroup 1 → 6
+        ... 외 29건
+      ※ 주는 방식이 바뀐 서브그룹 10건 — 확인하세요
+        IG_80LVUP SubGroup 0 — 확정 지급으로
+        IG_1LVUP SubGroup 0 — 확정 지급으로
+        IG_10LVUP SubGroup 0 — 확정 지급으로
+        IG_20LVUP SubGroup 0 — 확정 지급으로
+        IG_30LVUP SubGroup 0 — 확정 지급으로
+        IG_40LVUP SubGroup 0 — 확정 지급으로
+        IG_50LVUP SubGroup 0 — 확정 지급으로
+        IG_60LVUP SubGroup 0 — 확정 지급으로
+        IG_70LVUP SubGroup 0 — 확정 지급으로
+        IG_90LVUP SubGroup 0 — 확정 지급으로
+      저장: db/re/item_group_db.yml
+
+╔══════════════════════════════════════════════════╗
+║  4단계 — DB 한글화                                 ║
+╚══════════════════════════════════════════════════╝
+      itemInfo 이름 23,040건
+      구형 이름표에서 보충 37건
+      item_db_equip.yml      매칭  8,277 / 교체    46  [읽기 CP949 → 쓰기 CP949]
+          2361: Blue Robe → 파란 아오자이
+          2362: Red Robe → 빨간 아오자이
+          2363: White Robe → 하얀 아오자이
+          2464: No Fear Shoes → NoFear 신발
+          2845: No Fear Belt → NoFear 벨트
+          5292: Dragon Skull → 용의 해골
+          저장 완료
+      item_db_etc.yml        매칭  8,842 / 교체     2  [읽기 CP949 → 쓰기 CP949]
+          1766: Arrow of Counter Evil → 파마의 화살
+          7062: Broken Turtle Shell → 거북이 등껍질
+          저장 완료
+      item_db_usable.yml     매칭  5,955 / 교체     6  [읽기 CP949 → 쓰기 CP949]
+          14229: Cherry Blossom Scroll → 벚꽃 스크롤
+          14511: Light Berserk Potion → 가벼운 버서크포션
+          16556: Reset Stone Box → 프리미엄 리셋 돌 상자
+          100906: [비매품]업데이트 기념 올인원 포션 → [비매품]24주년 올인원 포션
+          103314: 업데이트 기념 선물상자 → 24주년 기념 선물상자
+          103357: 마력중독 완성 보상\t → 마력중독 완성 보상
+          저장 완료
+      navi_mob_krpri.lub  (364,640 bytes)
+      몹 이름 1,765건
+      mob_db.yml             매칭  1,311 / 교체     0  [읽기 CP949 → 쓰기 CP949]
+      skilldescript.lub  (1,041,245 bytes)
+      스킬 이름 1,419건
+      skill_db.yml           매칭  1,402 / 교체    36  [읽기 CP949 → 쓰기 CP949]
+          NJ_KAMAITACHI: 삭풍 - 카마이타치 → 삭풍
+          DK_SERVANT_W_CLEAVE: Servant Weapon-Cleave → 서번트 웨폰-클리브
+          IG_SHIELD_SLAM: Shield Slam → 쉴드 슬램
+          MT_OVERDRIVE_PROTOCAL: Overdrive Protocal → 오버드라이브 프로토콜
+          BO_RAMPANT_VINE: Rampant Vine → 램펀트 바인
+          SHC_VENOMIGNITION: Venom Ignition → 베노미그니션
+          저장 완료
+
+╔══════════════════════════════════════════════════╗
+║  10단계 — 랜덤옵션 그룹 (gnjoy 공식 확률표)         ║
+╚══════════════════════════════════════════════════╝
+      확률표 캐시 사용 (905,767 bytes)
+      확률표 그룹 62개
+      채울 수 있는 상자 32개
+        Class_Sha_R_M_Melee        CLASS_SHA_R_M_MELEE (옵션 30줄)
+        Class_Sha_R_M_Magic        CLASS_SHA_R_M_MAGIC (옵션 31줄)
+        Skill_Sha_R_M_Melee        SKILL_SHA_R_M_MELEE (옵션 23줄)
+        Skill_Sha_R_M_Magic        SKILL_SHA_R_M_MAGIC (옵션 23줄)
+        Loki_Coin_2                LOKI_COIN_2 (옵션 26줄)
+        Loki_Advice_2              LOKI_ADVICE_2 (옵션 11줄)
+        Dark_Stone                 DARK_STONE (옵션 26줄)
+        EXP_Overclocker            EXP_OVERCLOCKER (옵션 30줄)
+        FullPenest_Shadow_Up       FULLPENEST_SHADOW_UP (옵션 37줄)
+        R_Bearers_Shadow_Up        R_BEARERS_SHADOW_UP (옵션 37줄)
+        M_Blitz_Shadow_Up          M_BLITZ_SHADOW_UP (옵션 37줄)
+        Absorb_Shadow_Up           ABSORB_SHADOW_UP (옵션 37줄)
+        Mammoth_Shadow_Up          MAMMOTH_SHADOW_UP (옵션 37줄)
+        True_GemShadow_Up          TRUE_GEMSHADOW_UP (옵션 37줄)
+        EXPShadow_Up               EXPSHADOW_UP (옵션 37줄)
+        ... 외 17개
+      저장: db/re/laphine_upgrade.yml
+      저장: db/re/item_randomopt_group.yml (그룹 32개 추가)
+
+╔══════════════════════════════════════════════════╗
+║  11단계 — 소모품 버프 상태이상                      ║
+╚══════════════════════════════════════════════════╝
+      status.hpp: SC_ 상수 17개 추가
+        SC_NOODLE_FES_1
+        SC_NOODLE_FES_2
+        SC_NOODLE_FES_3
+        SC_NOODLE_FES_4
+        SC_NOODLE_FES_5
+        SC_P_ATK_PLUS
+        ... 외 11개
+      script_constants.hpp: export 17개 추가
+      status.yml: 상태 17개 추가
+      item_db_usable.yml: sc_start 17개 추가
+        100829  파르팔레
+        100830  크림 새우 파스타
+        100832  토마토 국수
+        100831  잔치 국수
+        100833  간장 비빔 국수
+        ... 외 12개
+      ※ 서버 재컴파일이 필요합니다.
+
+╔══════════════════════════════════════════════════╗
+║  마무리 — 기존 장비의 빠진 착용 직업 채우기         ║
+╚══════════════════════════════════════════════════╝
+      장비 307개에 직업 416줄 추가
+        Karnos             197건
+        Druid              194건
+        Alitea             19건
+        Mage               1건
+        Sage               1건
+        KagerouOboro       1건
+        Rebellion          1건
+        Crusader           1건
+        Wizard             1건
+        1175     Altas_Weapon + 
+        1176     Muscle_Cutter + 
+        1181     Tae_Goo_Lyeon + 
+        1182     Bloody_Eater + 
+        1185     Violet_Fear + 
+        1186     Death_Guidance + 
+        ... 외 301개
+        3차 직업 전용 장비 20개의 Classes 를 Third 로 맞췄습니다 (Fourth 로 잘못 적혀 아무도 못 입던 것 포함)
+        이 서버에 없는 차수라 Classes 에서 뺀 것 5건 (루아는 kRO 기준이라 4차인데 서버는 아직 3차/2-1)
+        Classes 를 새로 채운 장비 2개 (차수 문구에서)
+        그 중 24개는 "All: true" 를 막고 지정 직업으로 좁혔습니다
+      건너뜀 — 차수 문구 0 / 서버에 Jobs 없음 4036 / 계열 방식 아님 2690 / 이미 맞음 692
+      저장: db/re/item_db_equip.yml
+
 
 ╔══════════════════════════════════════════════════╗
 ║  12단계 — 자체 검증                                ║
 ╚══════════════════════════════════════════════════╝
-      아이템 30,111개 / 주석 처리 159개
-      스킬 이름 → skill_db: 참조 831 / 없는 것 2
-        새로 생김 0건 / 그대로 2건 / 기록에만 있음 149건
-      ※ 문제 2건 — 서버가 오류를 냅니다. 경고 목록을 보세요.
+      아이템 30,316개
+        새로 생김 0건 / 그대로 0건 / 기록에만 있음 23건
+      이상 없음
 
-──────── 경고 요약 (3건) ────────
-  검증: 주석 처리된 아이템이 159개나 됩니다. divine-pride 조회가 꺼졌거나 API 키가 빠졌을 수 있습니다. ④ 칸을 확인하고 다시 돌려보세요.
-  검증: 스킬 이름 → skill_db — "LG_OVERBRAND_BRANDISH" 이 없습니다
-  검증: 스킬 이름 → skill_db — "LG_OVERBRAND_PLUSATK" 이 없습니다
+──────── 경고 요약 (14건) ────────
+  Script 불일치 311360 "레인저 스톤(중단)" (보존함)  현재: bonusbVariableCastrate,-getskilllv("RA_RESEARCHTRAP")*1;  |  클라이언트: bonusbVariableCastrate,-getskilllv("RA_RESEARCHTRAP");
+  Script 불일치 311363 "쉐도우체이서 스톤(중단)" (보존함)  현재: bonusbDelayrate,-getskilllv("SC_SHADOWFORM")*1;  |  클라이언트: bonusbDelayrate,-getskilllv("SC_SHADOWFORM");
+  Script 불일치 311427 "수라 스톤(상단)" (보존함)  현재: bonusbFixedCast,-getskilllv("SR_RAISINGDRAGON")*100/2;  |  클라이언트: bonusbFixedCast,-getskilllv("SR_RAISINGDRAGON")/2*100;
+  Script 불일치 311913 "카게로우 스톤(중단)" (보존함)  현재: bonusbLongAtkRate,getskilllv("KO_RIGHT")*2;  |  클라이언트: bonusbLongAtkRate,getskilllv("KO_IZAYOI")*2;
+  Script 불일치 312400 "쉐도우크로스 스톤(걸칠것)" (보존함)  현재: bonusbCritAtkRate,getskilllv("SHC_SHADOW_SENSE")*4/2;  |  클라이언트: bonusbCritAtkRate,getskilllv("SHC_SHADOW_SENSE")/2*4;
+  Script 불일치 313060 "임페리얼가드 스톤(걸칠것)" (보존함)  현재: bonus2bSkillAtk,"LG_RAYOFGENESIS",getskilllv("IG_CROSS_RAIN")*10/2;  |  클라이언트: bonus2bSkillAtk,"LG_RAYOFGENESIS",getskilllv("IG_CROSS_RAIN")/2*10;
+  Script 불일치 313729 "원더민스 스톤II(상단)" (보존함)  현재: bonus2bSkillAtk,"WM_METALICSOUND",getskilllv("WM_LESSON")*5/2; bonus2bSkillAtk,"WM_SEVERE_RAINSTORM_MELEE",getskilllv("WM_LESSON")*5/2;  |  클라이언트: bonus2bSkillAtk,"WM_METALICSOUND",getskilllv("WM_LESSON")/2*5; bonus2bSkillAtk,"WM_SEVERE_RAINSTORM_MELEE",getskilllv("WM_LESSON")/2*5;
+  Script 불일치 313737 "혼령사 스톤II(걸칠것)" (보존함)  현재: bonus2bMagicAddRace,RC_All,getskilllv("SH_MYSTICAL_CREATURE_MASTERY")*3/2; bonus2bMagicAddRace,RC_Player_Doram,-getskilllv("SH_MYSTICAL_CREATURE_MASTERY")*3/2; bonus2bMagicAddRace,RC_Player_Human,-getskilllv("SH_MYSTICAL_CREATURE_MASTERY")*3/2;  |  클라이언트: bonus2bMagicAddRace,RC_All,getskilllv("SH_MYSTICAL_CREATURE_MASTERY")/2*3; bonus2bMagicAddRace,RC_Player_Doram,-getskilllv("SH_MYSTICAL_CREATURE_MASTERY")/2*3; bonus2bMagicAddRace,RC_Player_Human,-getskilllv("SH_MYSTICAL_CREATURE_MASTERY")/2*3;
+  Script 불일치 314025 "수라 스톤II(상단)" (보존함)  현재: bonusbFixedCast,-getskilllv("SR_TIGERCANNON")*100/2;  |  클라이언트: bonusbFixedCast,-getskilllv("SR_TIGERCANNON")/2*100;
+  Script 불일치 314032 "영도사 스톤II(걸칠것)" (보존함)  현재: bonus2bMagicAddRace,RC_All,getskilllv("SOA_SOUL_MASTERY")*3/2; bonus2bMagicAddRace,RC_Player_Doram,-getskilllv("SOA_SOUL_MASTERY")*3/2; bonus2bMagicAddRace,RC_Player_Human,-getskilllv("SOA_SOUL_MASTERY")*3/2;  |  클라이언트: bonus2bMagicAddRace,RC_All,getskilllv("SOA_SOUL_MASTERY")/2*3; bonus2bMagicAddRace,RC_Player_Doram,-getskilllv("SOA_SOUL_MASTERY")/2*3; bonus2bMagicAddRace,RC_Player_Human,-getskilllv("SOA_SOUL_MASTERY")/2*3;
+  Script 불일치 314183 "아크비숍 스톤II(하단)" (보존함)  현재: bonusbFixedCast,-getskilllv("AB_ORATIO")*100/2;  |  클라이언트: bonusbFixedCast,-getskilllv("AB_ORATIO")/2*100;
+  라피네: Ice_F_Stone_Box2 (ID 101184) - RewardGroup 미정, 빙화 마석
+  라피네: D_Gw_Extractor (ID 101639) - RewardGroup 미정, 딤 글레이시아 무기
+  라피네: R_Sealed_Card (ID 102815) - RewardGroup 미정, 봉인된 보스 카드

@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.RegularExpressions;
 using CostumeDbGenerator;
 
@@ -87,6 +87,7 @@ namespace ItemDbGenerator
                 total += Fix(p, items, dryRun, backup, log, warn);
             }
 
+            total += FixAegisSpacing(dbRe, dryRun, backup, log, warn);
             total += FixMangledText(rathenaRoot, dryRun, backup, log, warn);
             total += FixGroupConstants(rathenaRoot, dryRun, backup, log, warn);
             total += FixDeadScripts(dbRe, dryRun, backup, log, warn);
@@ -95,6 +96,45 @@ namespace ItemDbGenerator
             total += FixGradable(dbRe, dryRun, backup, log, warn);
 
             if (total == 0) log.Add("      고칠 것 없음");
+        }
+
+        /// <summary>
+        /// "AegisName:" 뒤 공백을 한 칸으로 맞춘다.
+        ///
+        /// rAthena 업스트림 커밋 49b3ca49d "Corrected AegisName for some item"
+        /// 에서 들어온 오타다. 네 개가 공백 두 칸이다.
+        ///   26207 Local01_Book / 28625 Local02_Book
+        ///   410046 C_18y_Hat_JP / 490049 Sin_Necklace_T
+        ///
+        /// YAML 은 공백을 다듬으므로 서버는 멀줦하다. 그러나 줄 모양으로
+        /// 읽는 도구들은 이걸 놓친다. 실제로 이 툴이 490049 를 "없는 아이템" 으로
+        /// 보고 그걸 가리키던 item_group_db 참조를 주석 처리해 버렸다.
+        /// 도구를 느슨하게 고치는 것과 별개로, 자료 쪽도 바로잡는다.
+        /// </summary>
+        private static int FixAegisSpacing(string dbRe, bool dryRun, bool backup,
+                                           List<string> log, List<string> warn)
+        {
+            int n = 0;
+            var shown = new List<string>();
+            foreach (string f in new[] { "item_db_equip.yml", "item_db_etc.yml", "item_db_usable.yml" })
+            {
+                string p = Path.Combine(dbRe, f);
+                if (!File.Exists(p)) continue;
+                string t = DbText.Read(p);
+                var ms = Regex.Matches(t, @"(?m)^(#?)(    AegisName:)  +(\S+)");
+                if (ms.Count == 0) continue;
+                foreach (Match m in ms)
+                    if (shown.Count < 6) shown.Add(m.Groups[3].Value);
+                n += ms.Count;
+                if (dryRun) continue;
+                t = Regex.Replace(t, @"(?m)^(#?)(    AegisName:)  +(\S+)", "$1$2 $3");
+                if (backup && !File.Exists(p + ".bak")) File.Copy(p, p + ".bak");
+                DbText.Write(p, t);
+            }
+            if (n == 0) return 0;
+            log.Add($"      AegisName 공백 {n}곳 정리 ({string.Join(", ", shown)})"
+                    + (dryRun ? "  (미리보기)" : ""));
+            return n;
         }
 
         private static int Fix(string path, Dictionary<int, LuaItem> items,
@@ -654,7 +694,7 @@ namespace ItemDbGenerator
             {
                 string s = DbText.Read(p);
                 text[p] = s;
-                foreach (Match m in Regex.Matches(s, @"(?m)^    AegisName: (\S+)"))
+                foreach (Match m in Regex.Matches(s, @"(?m)^    AegisName:\s+(\S+)"))
                     taken.Add(m.Groups[1].Value);
             }
 
@@ -662,7 +702,7 @@ namespace ItemDbGenerator
             var rename = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (string p in files)
             {
-                foreach (Match m in Regex.Matches(text[p], @"(?m)^  - Id: (\d+)\r?\n    AegisName: (aegis_\d+)"))
+                foreach (Match m in Regex.Matches(text[p], @"(?m)^  - Id: (\d+)\r?\n    AegisName:\s+(aegis_\d+)"))
                 {
                     int id = int.Parse(m.Groups[1].Value);
                     string real;
@@ -820,7 +860,7 @@ namespace ItemDbGenerator
                 string s = DbText.Read(p).Replace("\r\n", "\n");
                 text[p] = s;
                 var list = new List<(int, int, int, string, string?)>();
-                foreach (Match m in Regex.Matches(s, @"(?m)^  - Id: (\d+)\n    AegisName: (\S+)\n(?:(?!  - Id: ).*\n?)*"))
+                foreach (Match m in Regex.Matches(s, @"(?m)^  - Id: (\d+)\n    AegisName:\s+(\S+)\n(?:(?!  - Id: ).*\n?)*"))
                 {
                     var sm = Regex.Match(m.Value, @"(?m)^    Script: \|\n((?:      .*\n)+)");
                     list.Add((m.Index, m.Length, int.Parse(m.Groups[1].Value), m.Groups[2].Value,
@@ -982,7 +1022,7 @@ namespace ItemDbGenerator
                 for (int i = 0; i < blocks.Length; i++)
                 {
                     string b = blocks[i];
-                    var hm = Regex.Match(b, @"^  - Id: (\d+)\n    AegisName: (\S+)");
+                    var hm = Regex.Match(b, @"^  - Id: (\d+)\n    AegisName:\s+(\S+)");
                     if (!hm.Success) continue;
 
                     string call;

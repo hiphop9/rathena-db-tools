@@ -156,6 +156,11 @@
 107732||3|768|0|0|0|0|0|-1|-1|-1|Special
 107761|MD_Betel_C_Box|3|768|0|1|0|0|0|-1|-1|275|Special
 107842|Photoism_Event_Box|3|768|0|0|0|0|0|-1|-1|-1|Special
+107948||3|768|0|10|0|0|0|-1|-1|-1|Special
+107949||3|768|0|10|0|0|0|-1|-1|-1|Special
+108048|Premium_Box_15d|3|768|0|1|0|0|0|-1|-1|-1|Special
+108049|E_CatPaw_1Day_Box|3|768|0|1|0|0|0|-1|-1|-1|Special
+108050|E_CatPaw_3Day_Box|3|768|0|1|0|0|0|-1|-1|-1|Special
 200487|NewServer_Package_4|7|0|0|0|0|0|0|-1|-1|-1|Unknown
 200491|NewServer_GrowthPack3|7|0|0|0|0|0|0|-1|-1|-1|Unknown
 200541|If_Vigorgra_Set|7|0|0|1|0|0|0|-1|-1|-1|Unknown
@@ -363,3 +368,7 @@
 1270239|S_DarkSpirit_Shield|10|527|0|0|0|0|262144|-1|-1|200|Shadow Shield
 1270240|S_M_DarkSpirit_Weapon|10|280|0|0|0|0|131072|-1|-1|200|Shadow Weapon
 1270241|S_M_DarkSpirit_Shield|10|527|0|0|0|0|262144|-1|-1|200|Shadow Shield
+1270242|S_UnknownWind_Weapon|10|280|0|0|0|0|131072|-1|-1|200|Shadow Weapon
+1270243|S_UnknownWind_Shield|10|527|0|0|0|0|262144|-1|-1|200|Shadow Shield
+1270244|S_M_UnknownWind_Weapon|10|280|0|0|0|0|131072|-1|-1|200|Shadow Weapon
+1270245|S_M_UnknownWind_Shield|10|527|0|0|0|0|262144|-1|-1|200|Shadow Shield

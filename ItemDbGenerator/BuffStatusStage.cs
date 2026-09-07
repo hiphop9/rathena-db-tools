@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using CostumeDbGenerator;
 using System.Text.RegularExpressions;
 
@@ -266,8 +266,20 @@ namespace ItemDbGenerator
                     continue;
                 }
 
+                // 빈 줄·주석을 건너뛰고 실제 내용이 있는 마지막 줄 뒤에 넣는다.
+                // 블록 정규식이 "다음 '  - Id:' 전까지" 라 파일 끝의 주석 안내까지
+                // 딸려들어온다. 그 뒤에 붙이면 주석을 푸는 순간 Script 가 엉뚝한
+                // 아이템에 달라붙는다. FillScriptStage 와 같은 이유다.
                 int end = m.Index + m.Length;
-                while (end > m.Index && (s[end - 1] == '\n' || s[end - 1] == '\r')) end--;
+                while (end > m.Index)
+                {
+                    while (end > m.Index && (s[end - 1] == '\n' || s[end - 1] == '\r')) end--;
+                    int ls = end;
+                    while (ls > m.Index && s[ls - 1] != '\n') ls--;
+                    string tail = s.Substring(ls, end - ls);
+                    if (tail.Trim().Length == 0 || tail.TrimStart().StartsWith("#")) { end = ls; continue; }
+                    break;
+                }
                 s = s.Substring(0, end)
                   + eol + "    Script: |"
                   + eol + $"      sc_start {e.Sc},{e.Duration},1;"
